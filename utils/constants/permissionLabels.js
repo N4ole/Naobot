@@ -10,5 +10,8 @@ module.exports = {
   ManageMessages: 'Gérer les messages',
   ManageRoles: 'Gérer les rôles',
   ManageChannels: 'Gérer les salons',
+  MuteMembers: 'Rendre les membres muets',
+  DeafenMembers: 'Mettre en sourdine des membres',
+  MoveMembers: 'Déplacer des membres',
   Administrator: 'Administrateur',
 };

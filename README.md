@@ -214,6 +214,21 @@ palier 1 est toujours un simple avertissement.
   les sanctions, appliquer la sanction configurée, conserver l'historique et
   mettre à jour la **réputation globale** de l'utilisateur.
 
+### 🎧 Modération vocale
+
+En slash, ces commandes sont des sous-commandes de **`/voc`** ; en préfixe, elles gardent leur nom complet. Le membre doit être **connecté** en vocal. Actions **natives** de Discord (visibles dans l'interface et l'audit log, raison incluse), journalisées dans la catégorie Modération. La hiérarchie des rôles est vérifiée.
+
+| Préfixe (alias) | Slash | Effet | Permission (auteur et bot) | Exemple |
+|---|---|---|---|---|
+| `vocmute` (`vmute`) | `/voc mute` | Rend muet en vocal (mute serveur) | Rendre les membres muets | `!vmute @Utilisateur Bruit` |
+| `vocunmute` (`vunmute`) | `/voc unmute` | Rétablit la parole | Rendre les membres muets | `!vunmute @Utilisateur` |
+| `vocdeafen` (`vdeaf`) | `/voc deafen` | Met en sourdine (n'entend plus rien) | Mettre en sourdine des membres | `!vdeaf @Utilisateur` |
+| `vocundeafen` (`vundeaf`) | `/voc undeafen` | Retire la sourdine | Mettre en sourdine des membres | `!vundeaf @Utilisateur` |
+| `vocmove <membre> <salon>` (`vmove`) | `/voc move` | Déplace vers un autre salon vocal | Déplacer des membres | `!vmove @Utilisateur #Général` |
+| `vocdisconnect` (`vkick`) | `/voc disconnect` | Déconnecte du vocal | Déplacer des membres | `!vkick @Utilisateur` |
+
+À distinguer de `mute` (rôle « Muted », écrit et vocal) et de `timeout` (exclusion temporaire). Logique : `services/moderation/voiceModerationService.js`.
+
 ### ⚙️ Administration
 
 | Commande | Description | Permission requise (auteur) | Exemple |
@@ -439,6 +454,8 @@ Logs `formulaires`.
 
 ### 👑 Owner (réservées aux owners du bot)
 
+En slash, les commandes owner sont des **sous-commandes de `/owner`** (ex. : `/owner addowner`) ; en préfixe, rien ne change (`!addowner`). Voir « Limite des 100 commandes slash ».
+
 | Commande | Description | Exemple |
 |---|---|---|
 | `addowner <utilisateur>` | Ajoute un owner secondaire (persisté dans `database/data/owners.json`) | `!addowner @Utilisateur` |
@@ -545,6 +562,8 @@ automatiquement après une reconnexion**, et réappliqué au démarrage par
 | `bumpunicount` | Bumps du serveur : total, classement inter-serveurs, dernier bump, réputation, membres ayant bumpé | — | `!bumpunicount` |
 
 ### 🎫 Tickets
+
+En slash, les commandes de tickets sont des **sous-commandes de `/ticket`**, sans le préfixe redondant : `ticketclose` → `/ticket close`, `ticketcategory` → `/ticket category`, `ticketstats` → `/ticket stats`… ; la commande `ticket` devient `/ticket show`. En préfixe, rien ne change (`!ticketclose`). `/ticket` reste visible de tous (la plupart de ses sous-commandes sont ouvertes aux membres) : les permissions propres à chaque sous-commande (`ManageGuild` pour `category`/`panel`/`stats`) sont vérifiées à l'exécution.
 
 **Configuration** (administrateurs — assistants interactifs) :
 
@@ -1252,7 +1271,7 @@ catégorie** (les logos doivent rester Unicode) :
 
 | Usage | Détail |
 |---|---|
-| `emojiaudit` (owner) | `/emojiaudit` = `!emojiaudit` : couverture des embeds, modules non conformes, identifiants en dur, **émojis perso en logo de catégorie**, date du dernier audit |
+| `emojiaudit` (owner) | `/owner emojiaudit` = `!emojiaudit` : couverture des embeds, modules non conformes, identifiants en dur, **émojis perso en logo de catégorie**, date du dernier audit |
 | `npm run audit:emojis` | Rapport console ; **sort en erreur** sur un identifiant en dur **ou** un émoji perso utilisé comme logo de catégorie |
 | `npm test` | `tests/emojiAudit.test.js` garantit l'absence des deux incohérences ; les logos de catégories restent Unicode |
 
@@ -1907,6 +1926,19 @@ gros volumes (journaux, conversations), journal interne **borné en mémoire**
 4. La commande n'écrit qu'une seule méthode `execute(ctx)`, qui délègue au
    service métier concerné.
 
+### Limite des 100 commandes slash
+
+Discord n'accepte que **100 commandes slash de premier niveau** (par serveur comme en global) : au-delà, **tout** l'enregistrement est refusé (`DiscordAPIError[30032]`) et plus aucune commande slash n'apparaît. Les sous-commandes ne comptent pas. `utils/helpers/slashGroups.js` regroupe donc des familles sous une commande parente :
+
+- toute commande `ownerOnly` devient automatiquement une sous-commande de **`/owner`** (25 au maximum) ;
+- toute commande du dossier `commands/voiceModeration/` devient une sous-commande de **`/voc`** (`vocmute` → `/voc mute`) ;
+- toute commande du dossier `commands/tickets/` devient une sous-commande de **`/ticket`**, préfixe retiré (`ticketclose` → `/ticket close`, `ticket` → `/ticket show`) ;
+- Discord n'applique les permissions d'affichage qu'à la parente : elle reçoit les permissions **communes** à ses sous-commandes, et chacune garde sa vérification propre à l'exécution ;
+- le préfixe, la logique et le pipeline restent identiques (même objet commande) ;
+- `help` affiche la forme complète (`/owner addowner`).
+
+L'audit de parité vérifie ces contraintes : plus de 100 commandes de premier niveau, plus de 25 sous-commandes dans une parente, ou une parente portant le nom d'une commande = **critique** ; à moins de 5 places de la limite = avertissement.
+
 ### Parité slash / préfixe garantie (audit)
 
 Comme une commande est un **objet unique** (un seul schéma `args`, un seul
@@ -1928,7 +1960,7 @@ Points d'accès :
 
 | Usage | Détail |
 |---|---|
-| `commandaudit` (owner) | `/commandaudit` = `!commandaudit` : statistiques (total, compatibles slash, compatibles préfixe, parité complète), incohérences restantes et date du dernier audit |
+| `commandaudit` (owner) | `/owner commandaudit` = `!commandaudit` : statistiques (total, compatibles slash, compatibles préfixe, parité complète), incohérences restantes et date du dernier audit |
 | `npm run audit` | Rapport en console ; **sort en erreur** s'il reste une incohérence critique |
 | `.githooks/pre-commit` | **Bloque le commit** en cas d'incohérence critique (activer une fois : `git config core.hooksPath .githooks`) |
 | Démarrage | `events/audit/ready.js` rejoue l'audit et **avertit** en console (détection des nouvelles commandes) |

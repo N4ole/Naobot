@@ -93,6 +93,47 @@
       "partial": "**{count}** message(s) supprimé(s). Les messages de plus de 14 jours ne peuvent pas être supprimés en masse (limite Discord).",
       "failed": "Impossible de supprimer les messages.",
       "logAction": "Purge de messages"
+    },
+    "voice": {
+      "notConnected": "**{user}** n'est connecté à aucun salon vocal.",
+      "mute": {
+        "success": "**{user}** est désormais muet en vocal. Raison : {reason}",
+        "already": "**{user}** est déjà muet en vocal.",
+        "failed": "Impossible de rendre ce membre muet en vocal.",
+        "logAction": "Mute vocal"
+      },
+      "unmute": {
+        "success": "**{user}** peut de nouveau parler en vocal. Raison : {reason}",
+        "already": "**{user}** n'est pas muet en vocal.",
+        "failed": "Impossible de rétablir la parole de ce membre.",
+        "logAction": "Fin du mute vocal"
+      },
+      "deafen": {
+        "success": "**{user}** est désormais en sourdine. Raison : {reason}",
+        "already": "**{user}** est déjà en sourdine.",
+        "failed": "Impossible de mettre ce membre en sourdine.",
+        "logAction": "Sourdine vocale"
+      },
+      "undeafen": {
+        "success": "**{user}** entend de nouveau en vocal. Raison : {reason}",
+        "already": "**{user}** n'est pas en sourdine.",
+        "failed": "Impossible de retirer la sourdine de ce membre.",
+        "logAction": "Fin de la sourdine vocale"
+      },
+      "move": {
+        "success": "**{user}** a été déplacé vers {channel}. Raison : {reason}",
+        "already": "**{user}** est déjà dans {channel}.",
+        "notVoice": "Le salon de destination doit être un salon vocal ou de conférence.",
+        "failed": "Impossible de déplacer ce membre (le bot a-t-il accès au salon de destination ?).",
+        "logAction": "Déplacement vocal",
+        "from": "Depuis",
+        "to": "Vers"
+      },
+      "disconnect": {
+        "success": "**{user}** a été déconnecté du vocal. Raison : {reason}",
+        "failed": "Impossible de déconnecter ce membre.",
+        "logAction": "Déconnexion vocale"
+      }
     }
   },
   "logs": {
@@ -2135,5 +2176,10 @@
   },
   "presence": {
     "status": "{command} pour contacter les owners du bot"
+  },
+  "slashGroups": {
+    "owner": "Commandes réservées aux owners du bot",
+    "ticket": "Tickets : gestion, configuration et statistiques",
+    "voc": "Modération vocale : mute, sourdine, déplacement, déconnexion"
   }
 }

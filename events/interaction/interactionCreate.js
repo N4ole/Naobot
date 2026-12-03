@@ -9,6 +9,7 @@ const { Events, MessageFlags } = require('discord.js');
 const { CommandContext } = require('../../utils/helpers/commandContext');
 const { resolveSlashOptions } = require('../../utils/helpers/argumentParser');
 const { executeCommand } = require('../../utils/helpers/commandExecutor');
+const { resolveSlashCommand } = require('../../utils/helpers/slashGroups');
 const dmService = require('../../services/directMessages/dmService');
 const { errorEmbed, infoEmbed } = require('../../utils/embeds/embeds');
 const { t } = require('../../utils/helpers/i18n');
@@ -34,7 +35,8 @@ module.exports = {
 
     if (!interaction.isChatInputCommand()) return;
 
-    const command = interaction.client.commands.get(interaction.commandName);
+    // Premier niveau (`/ban`) ou sous-commande d'une parente (`/owner addowner`).
+    const command = resolveSlashCommand(interaction);
     if (!command) return;
 
     // Messages privés : les commandes compatibles (dm: 'direct') s'exécutent

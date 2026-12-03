@@ -30,6 +30,7 @@ const categoryEmojis = require('../../config/categoryEmojis');
 const permissionLabels = require('../../utils/constants/permissionLabels');
 const { infoEmbed, errorEmbed } = require('../../utils/embeds/embeds');
 const { t } = require('../../utils/helpers/i18n');
+const { slashPath } = require('../../utils/helpers/slashGroups');
 const { version: botVersion } = require('../../package.json');
 
 /** Durée de vie des composants avant retrait automatique. */
@@ -228,7 +229,7 @@ function scheduleComponentsExpiry(message) {
 function commandDetailEmbed(command, prefix) {
   const permNames = commandPermissionNames(command);
   const embed = infoEmbed(`${prefix}${command.name}`, command.description).addFields(
-    { name: t('help.usage'), value: `\`${prefix}${command.usage}\` ou \`/${command.name}\`` },
+    { name: t('help.usage'), value: `\`${prefix}${command.usage}\` ou \`/${slashPath(command)}\`` },
     {
       name: t('help.aliases'),
       value: command.aliases?.length ? command.aliases.map((a) => `\`${a}\``).join(', ') : t('help.none'),
