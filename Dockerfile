@@ -1,10 +1,10 @@
 # Image de production de NaoBot.
 #
-# Données : /app/database/data (fichiers JSON + instantanés) — TOUJOURS monté en
+# Données : /app/database/data (base SQLite + instantanés) — TOUJOURS monté en
 # volume (voir docker-compose.yml), sinon tout est perdu à la mise à jour.
 # Secrets : fournis à l'exécution (env_file), jamais copiés dans l'image.
 
-# Même version majeure de Node qu'en développement.
+# Même version majeure de Node qu'en développement (node:sqlite requiert ≥ 22.13).
 FROM node:26-slim
 
 ENV NODE_ENV=production

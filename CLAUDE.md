@@ -7,7 +7,7 @@ après chaque modification.
 # Projet
 
 **Description** : bot Discord public multi-serveurs nommé **NaoBot**
-(Node.js ≥ 22.13, discord.js v14, CommonJS, stockage en fichiers JSON).
+(Node.js ≥ 22.13, discord.js v14, CommonJS, SQLite via `node:sqlite`).
 
 **Objectif** : créer un bot Discord complet, modulaire, sécurisé et
 évolutif pouvant être utilisé par un grand nombre de serveurs.
@@ -35,17 +35,16 @@ Respecter l'organisation :
 ```
 commands/      # définitions de commandes, par catégorie (moderation/, voiceModeration/ [/voc : mute, sourdine, move, déconnexion], utility/, fun/, logs/, bump/, tickets/, reactionRoles/, contact/, protections/, antipub/, antisensitive/, snipe/, dm/, emergency/, welcome/, backup/, forms/, reminders/, polls/, temporaryVoice/, captcha/, levels/ [rank+level+leaderboard+levelconfig], reputation/, memberFiles/ [dossiers globaux : file+fileinfo+filelist+filedelete], watch/, owner/, administration/)
 events/        # écouteurs Discord, par famille (client/ [ready + presence : statut du bot], guild/ [serveur], channels/, roles/, emojis/, stickers/, invites/, voice/ [logs d'activité vocale], member/, message/, messageActivity/ [XP messages], voiceActivity/ [XP vocal], dm/ [commandes préfixées en DM], interaction/, logs/, errors/, audit/ [parité slash/préfixe au démarrage], emoji/ [disponibilité des émojis officiels + secours Unicode], snipe/, memberFiles/, watch/, reactionRoles/, contact/, protections/, antipub/, antisensitive/, emergency/, welcome/, backup/, forms/, reminders/, polls/, tickets/, web/, temporaryVoice/, captcha/, reputation/)
-services/      # logique métier (moderation/, logs/ [logService (record/log) + auditLogService (exécuteur, cache) + logThrottle (anti-doublon) + modLogService + migration, 7 catégories], errors/ [logs d'erreurs internes → #bot-errors], audit/ [commandParityService : audit de parité slash/préfixe], snipe/ [événements récents supprimés/modifiés, purge auto], prefix/ [préfixe personnalisable par serveur], presence/ [presenceService : statut du bot, source unique, met en avant /contactowner], directMessages/ [compatibilité DM + sélection de serveur], levels/ [niveaux par activité : XP messages + vocal, courbe configurable, récompenses], memberFiles/ [dossiers membres globaux inter-serveurs, intégrés à la réputation], owners/, reputation/ [serveurs + globale], tracking/, bump/, serverManagement/, tickets/, ticketCategories/, ticketPanels/, watch/, warnings/ [warnService + sanctionService, sans rôles], reactionRoles/, contact/ [contactService (owners ↔ équipes de serveurs) + contactPositionService (poste occupé : propriétaire/administrateur/modérateur, source unique de l'accès et de l'affichage)], protections/, antispam/, antilink/, antibot/, antipub/ [invitations Discord, indépendant], antisensitive/ [antisensitiveService (orchestration) + sensitiveMatcher (moteur pur : domaines/mots-clés/expressions, anti-obfuscation) + sanctionService (sanctions automatiques : timeout natif 5 min, module dédié indépendant de la détection, extensible warn/kick/ban) ; base locale data/protections/sensitiveBlacklist.json ; indépendant], emergency/, welcome/, backup/, forms/, reminders/, polls/, web/ [webStats (agrégats du tableau de bord + cache) + webAnalytics (séries/répartitions) + botLogService (journal interne borné : commandes/erreurs/système) + webMessaging (façade messagerie, délègue à contactService) + webNotifier (bus de notifications temps réel) + webArchives (serveurs quittés : données conservées et consultables) + webService + webAuth + webLog], temporaryVoice/, captcha/, system/ [shutdownService : arrêt propre sur SIGINT/SIGTERM — tâches déclarées par les modules (`onShutdown`), sortie forcée à 8 s ; ne jamais écouter ces signaux ailleurs], setup/ [setupService : configuration automatique `start` en 3 niveaux (utils/constants/setupLevels), délègue aux services de logs et de protections ; additive et idempotente])
+services/      # logique métier (moderation/, logs/ [logService (record/log) + auditLogService (exécuteur, cache) + logThrottle (anti-doublon) + modLogService + migration, 7 catégories], errors/ [logs d'erreurs internes → #bot-errors], audit/ [commandParityService : audit de parité slash/préfixe], snipe/ [événements récents supprimés/modifiés, purge auto], prefix/ [préfixe personnalisable par serveur], presence/ [presenceService : statut du bot, source unique, met en avant /contactowner], directMessages/ [compatibilité DM + sélection de serveur], levels/ [niveaux par activité : XP messages + vocal, courbe configurable, récompenses], memberFiles/ [dossiers membres globaux inter-serveurs, intégrés à la réputation], owners/, reputation/ [serveurs + globale], tracking/, bump/, serverManagement/, tickets/, ticketCategories/, ticketPanels/, watch/, warnings/ [warnService + sanctionService, sans rôles], reactionRoles/, contact/ [contactService (owners ↔ équipes de serveurs) + contactPositionService (poste occupé : propriétaire/administrateur/modérateur, source unique de l'accès et de l'affichage)], protections/, antispam/, antilink/, antibot/, antipub/ [invitations Discord, indépendant], antisensitive/ [antisensitiveService (orchestration) + sensitiveMatcher (moteur pur : domaines/mots-clés/expressions, anti-obfuscation) + sanctionService (sanctions automatiques : timeout natif 5 min, module dédié indépendant de la détection, extensible warn/kick/ban) ; base locale data/protections/sensitiveBlacklist.json ; indépendant], emergency/, welcome/, backup/, forms/, reminders/, polls/, web/ [webStats (agrégats du tableau de bord + cache) + webAnalytics (séries/répartitions) + botLogService (journal interne borné : commandes/erreurs/système) + webMessaging (façade messagerie, délègue à contactService) + webNotifier (bus de notifications temps réel) + webArchives (serveurs quittés : données conservées et consultables) + webService + webAuth + webLog], temporaryVoice/, captcha/, system/ [shutdownService : arrêt propre sur SIGINT/SIGTERM — tâches déclarées par les modules (`onShutdown`), base fermée en dernier, sortie forcée à 8 s ; ne jamais écouter ces signaux ailleurs], setup/ [setupService : configuration automatique `start` en 3 niveaux (utils/constants/setupLevels), délègue aux services de logs et de protections ; additive et idempotente])
 middlewares/   # permissions/ (Discord + hiérarchie + owners), cooldowns/, moderation/, logs/, tickets/, watch/, snipe/, dm/, levels/, memberFiles/, reactionRoles/, contact/, protections/, antipub/, antisensitive/, emergency/, backup/, forms/, reminders/, polls/, temporaryVoice/, captcha/, reputation/
 web/           # interface web séparée de Discord (frontend/ [app.js + lib/ + modules/ : une page = un fichier], backend/, api/ [router.js + modules/ : une section = un fichier], websocket/)
 utils/         # constants/, helpers/ (loaders, parseur d'arguments, i18n…), embeds/
 config/        # config.js (env), permissions.js (permissions par commande), designTokens.js (identité graphique : SOURCE UNIQUE des couleurs), emojis.js (émojis personnalisés des messages + secours Unicode), categoryEmojis.js (logos de catégories, Unicode), resources.js (ressources du processus : tas V8 + pool de threads)
-database/      # keyValueStore.js (stores JSON, écriture atomique) + legacySqliteExport.js (export unique d'une ancienne base naobot.db) + snapshot.js (instantanés `npm run backup`, rotation) + dataDir.js + repositories ; données database/data/<store>.json (gitignorées)
+database/      # sqlite.js (connexion, backupTo) + keyValueStore.js (stores, migration JSON) + snapshot.js (instantanés `npm run backup`, rotation) + dataDir.js + repositories ; base database/data/naobot.db (gitignorée)
 locales/       # textes utilisateur (fr.json) — tout texte visible passe par t()/tList()
-scripts/       # utilitaires hors ligne (checkCommandParity.js → npm run audit, smokeTest.js → npm run smoke, migrateSqliteToJson.js → npm run migrate, backupDatabase.js → npm run backup) + start.js (lanceur : applique config/resources.js, relaie les signaux)
+scripts/       # utilitaires hors ligne (checkCommandParity.js → npm run audit, migrateJsonToSqlite.js → npm run migrate, backupDatabase.js → npm run backup) + start.js (lanceur : applique config/resources.js, relaie les signaux)
 Dockerfile, docker-compose.yml, .dockerignore  # déploiement : database/data en volume, .env en env_file (jamais dans l'image)
 .githooks/     # hooks Git versionnés (pre-commit : parité slash/préfixe)
-.github/       # CI GitHub Actions (workflows/ : ci, docker, codeql, dependency-review) + dependabot.yml
 tests/         # tests unitaires node:test (npm test)
 ```
 
@@ -139,18 +138,8 @@ Ne jamais :
 
 Vérifications avant de committer : `npm test` (tests `node:test`), `npm run
 audit` (parité slash/préfixe — bloquant en cas d'incohérence critique, aussi
-posé en hook `.githooks/pre-commit`), `npm run audit:emojis` et `npm run smoke`
-(smoke test de chargement : loaders + définitions slash + `require` de tous les
-modules, sans jeton ni données réelles).
-
-**CI GitHub Actions** (`.github/workflows/`) — ne jamais la contourner :
-`ci.yml` (ces quatre vérifications sur Node 22.13 / 24 / 26 + `npm audit` des
-dépendances de production), `docker.yml` (construction de l'image, validation
-de `docker-compose.yml`, smoke test dans le conteneur en lecture seule),
-`codeql.yml` (analyse de sécurité), `dependency-review.yml` (dépendance
-vulnérable ou licence incompatible ajoutée par une PR). Dependabot
-(`.github/dependabot.yml`) propose les mises à jour npm, Actions et Docker. Un
-nouveau contrôle bloquant = un script `npm run …` + une étape de `ci.yml`.
+posé en hook `.githooks/pre-commit`) et un smoke test de chargement (les
+loaders + `buildSlashCommand` sur toutes les commandes).
 
 # Configuration
 
@@ -178,11 +167,12 @@ serveurs n'ont **jamais** accès à l'interface.
 Toutes les données serveur (salons, rôles, options activables,
 statistiques, paramètres utilisateurs) sont stockées **séparément**, par
 serveur, via les repositories (`database/*.js` → `openStore('<nom>')` →
-fichier `database/data/<nom>.json`, réécrit de façon atomique). Ne jamais
-lire ni écrire ces fichiers ailleurs que dans `database/`.
+table `kv` de `database/data/naobot.db`, une ligne par clé, écriture
+transactionnelle). Ne jamais accéder à SQLite ailleurs que dans `database/`.
 Un store n'est ouvert qu'une fois par processus (`openStore`) : ne pas créer
-de `new KeyValueStore` hors des tests. Les repositories sont **synchrones** ;
-le passage à une vraie base (sharding) imposera de les rendre asynchrones.
+de `new KeyValueStore` hors des tests. Les repositories restent **synchrones**
+(API synchrone de `node:sqlite`) ; le passage à PostgreSQL (sharding) imposera
+de les rendre asynchrones.
 
 ## Interface web : règles d'architecture
 

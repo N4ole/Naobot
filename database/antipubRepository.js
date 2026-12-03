@@ -18,7 +18,7 @@
  *   recentDetections: []                  // dernières détections (pour l'interface web)
  * }
  *
- * Tout survit aux redémarrages (écriture atomique via keyValueStore).
+ * Tout survit aux redémarrages (écriture transactionnelle SQLite via keyValueStore).
  */
 const { openStore } = require('./keyValueStore');
 

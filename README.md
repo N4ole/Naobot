@@ -62,7 +62,7 @@ modulaire stricte pensée pour être maintenue et étendue facilement.
 
 ### Prérequis
 
-- Node.js ≥ 22.13 (aucune base de données à installer)
+- Node.js ≥ 22.13 (module SQLite natif `node:sqlite` ; aucune base à installer)
 - Une application Discord ([Developer Portal](https://discord.com/developers/applications))
   avec un bot dont les **intents privilégiés** `Server Members` et
   `Message Content` sont activés (onglet *Bot*).
@@ -120,15 +120,15 @@ respectés par le bot.
 > (plusieurs processus, `ShardingManager` de discord.js). Ce n'est pas encore
 > mis en place : l'interface web devrait alors être démarrée par un seul shard.
 
-### Stockage des données (JSON)
+### Stockage des données (SQLite)
 
-Toutes les données du bot vivent dans des **fichiers JSON**, un par système : `database/data/<nom>.json` (ceux cités dans cette documentation). Ils sont créés au premier usage ; aucune base de données à installer.
+Toutes les données du bot vivent dans **une base SQLite**, `database/data/naobot.db` (module natif `node:sqlite`, aucune dépendance ni serveur de base de données). Elle est créée au premier démarrage.
 
-- **Écriture** : chaque modification réécrit le fichier concerné de façon **atomique** (fichier temporaire puis renommage) : un arrêt brutal ne laisse jamais de fichier tronqué. Chaque fichier est chargé une fois en mémoire, partagé par tous les modules (`openStore`).
-- **Fichier illisible** : il n'est jamais écrasé en silence — renommé `<nom>.json.corrupt-<horodatage>` et signalé en console ; le système repart vide.
-- **Retour depuis SQLite** : si une ancienne base `database/data/naobot.db` est présente, elle est **exportée automatiquement** en fichiers JSON au premier démarrage, puis renommée `naobot.db.migrated` (conservée, jamais supprimée). Un `<nom>.json` déjà présent est gardé sous `<nom>.json.pre-export`. Pour le faire à l'avance, **bot arrêté** : `npm run migrate`.
-- **Sauvegarde** : `npm run backup`, bot en marche ou non. Copie de tous les `*.json` dans `database/data/backups/naobot-<date>/` ; seules les 14 plus récentes sont gardées (`-- --keep 30`, `-- --dir /chemin` pour changer). Pour restaurer : bot arrêté, recopier les fichiers de l'instantané dans `database/data/`.
-- **Montée en charge** : chaque modification réécrit le fichier entier ; ce stockage convient tant que les volumes restent modestes et que le bot tourne en **un seul processus**. Le code n'accède aux fichiers que via `database/keyValueStore.js` et les repositories : en changer plus tard ne touche ni aux services ni aux commandes.
+- **Stores** : chaque ancien fichier `database/data/<nom>.json` cité dans cette documentation est devenu le store `<nom>` de la table `kv` (une ligne par clé, la valeur en JSON). Chaque modification n'écrit **que la ligne concernée** — auparavant, le fichier entier était réécrit, de façon bloquante, à chaque changement.
+- **Migration automatique** : au premier accès à la base, **tous** les `<nom>.json` présents sont importés (une seule fois, dans une transaction), puis renommé `<nom>.json.migrated` — conservé comme sauvegarde, jamais supprimé. Un fichier illisible est renommé `<nom>.json.corrupt` et signalé en console. Le suivi est dans la table `json_migrations`. Pour migrer explicitement, **bot arrêté**, et vérifier chaque store contre son original : `npm run migrate` (code de sortie 1 à la moindre différence).
+- **Revenir à une version antérieure** (stockage JSON) : arrêter le bot, renommer les `*.json.migrated` en `*.json`. Les données modifiées depuis la migration ne s'y trouvent pas.
+- **Sauvegarde** : `npm run backup`, bot en marche ou non. Copie cohérente (`VACUUM INTO`) dans `database/data/backups/naobot-<date>.db` ; seules les 14 plus récentes sont gardées (`-- --keep 30`, `-- --dir /chemin` pour changer). Ne jamais copier `naobot.db` à la main pendant que le bot tourne : les écritures récentes sont encore dans `naobot.db-wal`. Pour restaurer : bot arrêté, remplacer `naobot.db` par l'instantané et supprimer `naobot.db-wal` / `naobot.db-shm`.
+- **Montée en charge** : SQLite convient tant que le bot tourne en **un seul processus**. Le sharding (obligatoire à 2 500 serveurs) lance plusieurs processus : il faudra alors migrer vers PostgreSQL (repositories asynchrones). Le code n'accède à la base que via `database/keyValueStore.js` et les repositories.
 
 ### Déploiement (Docker)
 
@@ -144,11 +144,11 @@ docker compose up -d --build
 docker compose logs -f
 ```
 
-Pour reprendre des données existantes, copier les fichiers `*.json` dans `database/data/` **avant** le premier démarrage (bot source arrêté, ou un instantané de `npm run backup`).
+Pour reprendre des données existantes, copier `naobot.db` dans `database/data/` **avant** le premier démarrage (bot source arrêté, ou un instantané de `npm run backup`).
 
 **Mise à jour** : `git pull && docker compose up -d --build` (les données restent dans le volume).
 
-**Arrêt** : `docker compose down` ou `stop`. Le bot reçoit SIGTERM et s'arrête proprement en 8 s au plus (`services/system/shutdownService`) : journal système, fermeture du serveur web et de la passerelle Discord.
+**Arrêt** : `docker compose down` ou `stop`. Le bot reçoit SIGTERM et s'arrête proprement en 8 s au plus (`services/system/shutdownService`) : journal système, fermeture du serveur web et de la passerelle Discord, puis de la base.
 
 **Sauvegardes quotidiennes** (cron de l'hôte, `crontab -e`) :
 
@@ -2076,23 +2076,9 @@ loaders découvrent les nouveaux fichiers au démarrage.
 ## Tests
 
 ```bash
-npm test              # tests unitaires (node:test)
-npm run audit         # audit de parité slash / préfixe (bloquant si incohérence critique)
-npm run audit:emojis  # émojis : aucun identifiant en dur, aucun émoji perso en logo
-npm run smoke         # smoke test : commandes, événements, définitions slash, tous les modules
+npm test        # tests unitaires (node:test)
+npm run audit   # audit de parité slash / préfixe (bloquant si incohérence critique)
 ```
-
-**Intégration continue** (GitHub Actions, `.github/workflows/`) :
-
-| Workflow | Déclenchement | Vérifie |
-|----------|---------------|---------|
-| `ci.yml` | push sur `main`, toute PR | les quatre commandes ci-dessus sur Node 22.13, 24 et 26 ; `npm audit` des dépendances de production (sévérité haute) |
-| `docker.yml` | push sur `main`, PR touchant Docker ou les dépendances | construction de l'image, validité de `docker-compose.yml`, smoke test dans le conteneur (lecture seule) |
-| `codeql.yml` | push/PR vers `main`, chaque lundi | analyse de sécurité statique (CodeQL) |
-| `dependency-review.yml` | PR modifiant les dépendances | aucune dépendance vulnérable (haute) ni licence GPL/AGPL ajoutée |
-
-Dependabot (`.github/dependabot.yml`) ouvre chaque semaine des PR de mise à
-jour (npm regroupé en mineures/correctifs, GitHub Actions, image Docker).
 
 Tests unitaires avec le runner natif de Node (`node:test`) : parseur de
 durées, stockage JSON, i18n, **audit de parité slash/préfixe** (règles

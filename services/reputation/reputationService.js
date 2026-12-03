@@ -3,7 +3,7 @@
  *
  * Chaque serveur reçoit un score (0-100), un niveau (Excellent → Dangereux,
  * voir utils/constants/reputationLevels) et un historique des changements,
- * persistés dans le fichier database/data/guildStats.json.
+ * persistés dans le store « guildStats » de la base SQLite.
  *
  * Le score part d'une base de 50 points, ajustée par la liste CRITERIA :
  * chaque critère est une fonction pure qui reçoit un instantané du serveur

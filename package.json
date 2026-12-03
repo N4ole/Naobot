@@ -9,9 +9,8 @@
     "test": "node --test --require ./tests/helpers/isolateData.js",
     "audit": "node scripts/checkCommandParity.js",
     "audit:emojis": "node scripts/auditEmojis.js",
-    "migrate": "node scripts/migrateSqliteToJson.js",
-    "backup": "node scripts/backupDatabase.js",
-    "smoke": "node scripts/smokeTest.js"
+    "migrate": "node scripts/migrateJsonToSqlite.js",
+    "backup": "node scripts/backupDatabase.js"
   },
   "engines": {
     "node": ">=22.13.0"

@@ -15,7 +15,7 @@ services:
     # Arrêt propre : le bot quitte en 8 s maximum (shutdownService) ; marge.
     stop_grace_period: 15s
     volumes:
-      # Données JSON + instantanés (npm run backup). Le dossier hôte doit
+      # Base SQLite + instantanés (npm run backup). Le dossier hôte doit
       # appartenir à l'uid 1000 (utilisateur `node` de l'image) :
       #   sudo chown -R 1000:1000 database/data
       - ./database/data:/app/database/data
