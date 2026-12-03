@@ -35,10 +35,19 @@ test('une tâche en échec n’empêche pas les suivantes ni la sortie', async (
 test('tâche bloquée : sortie forcée après le délai', async () => {
   let exited = false;
   shutdownService.onShutdown('bloquée', () => new Promise(() => {}));
-  const started = Date.now();
-  await shutdownService.shutdown('SIGTERM', { exit: () => { exited = true; }, timeoutMs: 50 });
-  assert.ok(exited);
-  assert.ok(Date.now() - started < 2000);
+  // Le délai de sortie est `unref()` (il ne doit pas retenir un processus qui
+  // s'arrête) : en production, la passerelle Discord garde la boucle active.
+  // Ici, rien ne le fait — sous Node 22, le lanceur de tests verrait alors la
+  // boucle se vider avant l'échéance. Un timer actif simule le bot en marche.
+  const keepAlive = setInterval(() => {}, 1000);
+  try {
+    const started = Date.now();
+    await shutdownService.shutdown('SIGTERM', { exit: () => { exited = true; }, timeoutMs: 50 });
+    assert.ok(exited);
+    assert.ok(Date.now() - started < 2000);
+  } finally {
+    clearInterval(keepAlive);
+  }
 });
 
 test('un second signal ne relance pas l’arrêt', async () => {
