@@ -8,13 +8,14 @@ const { Events } = require('discord.js');
 const config = require('../../config/config');
 const ownerService = require('../../services/owners/ownerService');
 const watchService = require('../../services/watch/watchService');
-const { buildSlashCommand } = require('../../utils/helpers/slashBuilder');
+const { buildSlashDefinitions } = require('../../utils/helpers/slashBuilder');
 
 module.exports = {
   name: Events.ClientReady,
   once: true,
   async execute(client) {
-    const definitions = client.commands.map(buildSlashCommand);
+    // Familles regroupées en sous-commandes (limite Discord : 100 commandes).
+    const definitions = buildSlashDefinitions(client.commands.values());
 
     try {
       if (config.guildId) {

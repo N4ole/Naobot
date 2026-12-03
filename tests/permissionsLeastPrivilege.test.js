@@ -221,6 +221,9 @@ test('aucune commande n’exige une permission absente de son exécution (garde-
   const legitimate = new Set([
     'ban', 'unban', 'kick', 'mute', 'unmute', 'timeout', 'untimeout', 'purge',
     'bump', 'watch', 'urgence', 'renamevoice', 'addperm',
+    // Modération vocale : chaque exécution appelle member.voice.setMute /
+    // setDeaf / setChannel / disconnect (voiceModerationService).
+    'vocmute', 'vocunmute', 'vocdeafen', 'vocundeafen', 'vocmove', 'vocdisconnect',
   ]);
   for (const [name, rules] of Object.entries(permissions)) {
     if (rules.bot?.length && !legitimate.has(name)) {

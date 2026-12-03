@@ -8,6 +8,7 @@
  */
 module.exports = {
   moderation: { label: 'Modération', emoji: '🛡️' },
+  voiceModeration: { label: 'Modération vocale', emoji: '🎧' },
   protections: { label: 'Protections', emoji: '🚧' },
   antipub: { label: 'Anti-publicité', emoji: '📢' },
   antisensitive: { label: 'Anti-contenus sensibles', emoji: '🔞' },
