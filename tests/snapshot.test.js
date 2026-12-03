@@ -1,27 +1,25 @@
 /**
- * Instantanés de la base (database/snapshot, `npm run backup`) : copie
- * cohérente et lisible, rotation limitée à nos fichiers.
- * Base isolée : tests/helpers/isolateData.js.
+ * Instantanés des données (database/snapshot, `npm run backup`) : copie des
+ * fichiers JSON, rotation limitée à nos dossiers.
+ * Données isolées : tests/helpers/isolateData.js.
  */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { DatabaseSync } = require('node:sqlite');
 
 const { openStore } = require('../database/keyValueStore');
 const { createSnapshot, defaultDir } = require('../database/snapshot');
 
-test('instantané : contient les données, y compris les écritures récentes (WAL)', () => {
+test('instantané : contient une copie des fichiers JSON', () => {
   openStore('t_snap').set('guild1', { enabled: true });
-  const { file } = createSnapshot({ now: new Date('2026-12-03T10:00:00Z') });
+  const { dir, files } = createSnapshot({ now: new Date('2026-12-03T10:00:00Z') });
 
-  assert.ok(file.startsWith(defaultDir()));
-  assert.match(path.basename(file), /^naobot-2026-12-03T10-00-00Z\.db$/);
-  const copy = new DatabaseSync(file, { readOnly: true });
-  const row = copy.prepare("SELECT value FROM kv WHERE store = 't_snap' AND key = 'guild1'").get();
-  copy.close();
-  assert.deepEqual(JSON.parse(row.value), { enabled: true });
+  assert.ok(dir.startsWith(defaultDir()));
+  assert.equal(path.basename(dir), 'naobot-2026-12-03T10-00-00Z');
+  assert.ok(files >= 1);
+  const copy = JSON.parse(fs.readFileSync(path.join(dir, 't_snap.json'), 'utf8'));
+  assert.deepEqual(copy, { guild1: { enabled: true } });
 });
 
 test('rotation : garde les plus récents, ne touche pas aux autres fichiers', () => {
@@ -36,8 +34,8 @@ test('rotation : garde les plus récents, ne touche pas aux autres fichiers', ()
   assert.equal(last.removed.length, 1);
   assert.deepEqual(fs.readdirSync(dir).sort(), [
     'a-garder.txt',
-    'naobot-2026-12-03T00-00-00Z.db',
-    'naobot-2026-12-04T00-00-00Z.db',
+    'naobot-2026-12-03T00-00-00Z',
+    'naobot-2026-12-04T00-00-00Z',
   ]);
 });
 

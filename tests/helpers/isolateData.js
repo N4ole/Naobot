@@ -24,10 +24,6 @@ process.env.NAOBOT_DATA_DIR = dir;
 
 process.on('exit', () => {
   try {
-    // La base SQLite doit être fermée avant suppression (Windows refuse de
-    // supprimer un fichier ouvert). Sans effet si elle n'a jamais été ouverte.
-    const sqlitePath = require.resolve('../../database/sqlite');
-    if (require.cache[sqlitePath]) require(sqlitePath).closeDatabase();
     fs.rmSync(dir, { recursive: true, force: true });
   } catch {
     // Nettoyage au mieux : un dossier temporaire oublié est sans conséquence.

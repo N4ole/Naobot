@@ -4,13 +4,13 @@ node_modules/
 # Secrets
 .env
 
-# Données locales (base SQLite + anciens fichiers JSON importés)
+# Données locales (fichiers JSON + anciennes bases/sauvegardes)
 database/data/*.json
+database/data/*.json.*
 database/data/*.db
 database/data/*.db-wal
 database/data/*.db-shm
-database/data/*.json.migrated
-database/data/*.json.corrupt
+database/data/*.db.migrated*
 database/data/backups/
 
 # Divers

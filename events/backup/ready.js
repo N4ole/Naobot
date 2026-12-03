@@ -1,6 +1,6 @@
 /**
  * Au démarrage : indique le nombre total de sauvegardes de serveurs
- * persistées. Les sauvegardes vivent dans le store « backups » de la base SQLite et
+ * persistées. Les sauvegardes vivent dans le fichier database/data/backups.json et
  * restent accessibles via la commande backup après un redémarrage.
  */
 const { Events } = require('discord.js');

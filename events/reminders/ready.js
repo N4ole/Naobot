@@ -2,7 +2,7 @@
  * Au démarrage : lance le planificateur de rappels (exécute les rappels
  * échus, y compris ceux arrivés à terme pendant l'arrêt du bot) et indique
  * le nombre de rappels en attente. Les rappels sont persistés
- * (store « reminders » de la base SQLite) et survivent aux redémarrages.
+ * (fichier database/data/reminders.json) et survivent aux redémarrages.
  */
 const { Events } = require('discord.js');
 const reminderService = require('../../services/reminders/reminderService');

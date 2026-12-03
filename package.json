@@ -9,7 +9,7 @@
     "test": "node --test --require ./tests/helpers/isolateData.js",
     "audit": "node scripts/checkCommandParity.js",
     "audit:emojis": "node scripts/auditEmojis.js",
-    "migrate": "node scripts/migrateJsonToSqlite.js",
+    "migrate": "node scripts/migrateSqliteToJson.js",
     "backup": "node scripts/backupDatabase.js"
   },
   "engines": {

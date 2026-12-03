@@ -1,8 +1,8 @@
 /**
  * Persistance des owners secondaires du bot.
  * Structure du fichier (database/data/owners.json) : { "owners": ["id", …] }
- * Chaque modification est sauvegardée immédiatement (écriture transactionnelle
- * SQLite via keyValueStore). L'owner principal, lui, vit dans le .env (OWNER_ID) et n'est
+ * Chaque modification est sauvegardée immédiatement (écriture atomique
+ * via keyValueStore). L'owner principal, lui, vit dans le .env (OWNER_ID) et n'est
  * jamais écrit ici.
  */
 const { openStore } = require('./keyValueStore');

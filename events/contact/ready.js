@@ -1,6 +1,6 @@
 /**
  * Au démarrage : indique le nombre de conversations de contact non fermées.
- * Les conversations sont persistées (store « contact » de la base SQLite) et restent
+ * Les conversations sont persistées (fichier database/data/contact.json) et restent
  * accessibles via contactlist/contactinfo/respond après un redémarrage.
  */
 const { Events } = require('discord.js');
