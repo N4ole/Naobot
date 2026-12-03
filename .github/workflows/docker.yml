@@ -1,0 +1,49 @@
+# Vérifie que l'image Docker se construit et que docker-compose.yml est valide.
+# Aucune publication d'image : construction seule.
+name: Docker
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - docker-compose.yml
+      - package.json
+      - package-lock.json
+      - scripts/start.js
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Construction de l'image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker-compose.yml valide
+        # env_file exige un .env : l'exemple suffit (aucun secret).
+        run: cp .env.example .env && docker compose config --quiet
+      - uses: docker/setup-buildx-action@v3
+      - name: Construction
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: naobot:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test dans le conteneur
+        # Mêmes contraintes qu'en production (lecture seule, dépendances de
+        # production uniquement) ; sans jeton, aucune connexion à Discord.
+        run: docker run --rm --read-only --tmpfs /tmp naobot:ci node scripts/smokeTest.js

@@ -42,9 +42,10 @@ utils/         # constants/, helpers/ (loaders, parseur d'arguments, i18n…), e
 config/        # config.js (env), permissions.js (permissions par commande), designTokens.js (identité graphique : SOURCE UNIQUE des couleurs), emojis.js (émojis personnalisés des messages + secours Unicode), categoryEmojis.js (logos de catégories, Unicode), resources.js (ressources du processus : tas V8 + pool de threads)
 database/      # keyValueStore.js (stores JSON, écriture atomique) + legacySqliteExport.js (export unique d'une ancienne base naobot.db) + snapshot.js (instantanés `npm run backup`, rotation) + dataDir.js + repositories ; données database/data/<store>.json (gitignorées)
 locales/       # textes utilisateur (fr.json) — tout texte visible passe par t()/tList()
-scripts/       # utilitaires hors ligne (checkCommandParity.js → npm run audit, migrateSqliteToJson.js → npm run migrate, backupDatabase.js → npm run backup) + start.js (lanceur : applique config/resources.js, relaie les signaux)
+scripts/       # utilitaires hors ligne (checkCommandParity.js → npm run audit, smokeTest.js → npm run smoke, migrateSqliteToJson.js → npm run migrate, backupDatabase.js → npm run backup) + start.js (lanceur : applique config/resources.js, relaie les signaux)
 Dockerfile, docker-compose.yml, .dockerignore  # déploiement : database/data en volume, .env en env_file (jamais dans l'image)
 .githooks/     # hooks Git versionnés (pre-commit : parité slash/préfixe)
+.github/       # CI GitHub Actions (workflows/ : ci, docker, codeql, dependency-review) + dependabot.yml
 tests/         # tests unitaires node:test (npm test)
 ```
 
@@ -138,8 +139,18 @@ Ne jamais :
 
 Vérifications avant de committer : `npm test` (tests `node:test`), `npm run
 audit` (parité slash/préfixe — bloquant en cas d'incohérence critique, aussi
-posé en hook `.githooks/pre-commit`) et un smoke test de chargement (les
-loaders + `buildSlashCommand` sur toutes les commandes).
+posé en hook `.githooks/pre-commit`), `npm run audit:emojis` et `npm run smoke`
+(smoke test de chargement : loaders + définitions slash + `require` de tous les
+modules, sans jeton ni données réelles).
+
+**CI GitHub Actions** (`.github/workflows/`) — ne jamais la contourner :
+`ci.yml` (ces quatre vérifications sur Node 22.13 / 24 / 26 + `npm audit` des
+dépendances de production), `docker.yml` (construction de l'image, validation
+de `docker-compose.yml`, smoke test dans le conteneur en lecture seule),
+`codeql.yml` (analyse de sécurité), `dependency-review.yml` (dépendance
+vulnérable ou licence incompatible ajoutée par une PR). Dependabot
+(`.github/dependabot.yml`) propose les mises à jour npm, Actions et Docker. Un
+nouveau contrôle bloquant = un script `npm run …` + une étape de `ci.yml`.
 
 # Configuration
 

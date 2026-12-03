@@ -2076,9 +2076,23 @@ loaders découvrent les nouveaux fichiers au démarrage.
 ## Tests
 
 ```bash
-npm test        # tests unitaires (node:test)
-npm run audit   # audit de parité slash / préfixe (bloquant si incohérence critique)
+npm test              # tests unitaires (node:test)
+npm run audit         # audit de parité slash / préfixe (bloquant si incohérence critique)
+npm run audit:emojis  # émojis : aucun identifiant en dur, aucun émoji perso en logo
+npm run smoke         # smoke test : commandes, événements, définitions slash, tous les modules
 ```
+
+**Intégration continue** (GitHub Actions, `.github/workflows/`) :
+
+| Workflow | Déclenchement | Vérifie |
+|----------|---------------|---------|
+| `ci.yml` | push sur `main`, toute PR | les quatre commandes ci-dessus sur Node 22.13, 24 et 26 ; `npm audit` des dépendances de production (sévérité haute) |
+| `docker.yml` | push sur `main`, PR touchant Docker ou les dépendances | construction de l'image, validité de `docker-compose.yml`, smoke test dans le conteneur (lecture seule) |
+| `codeql.yml` | push/PR vers `main`, chaque lundi | analyse de sécurité statique (CodeQL) |
+| `dependency-review.yml` | PR modifiant les dépendances | aucune dépendance vulnérable (haute) ni licence GPL/AGPL ajoutée |
+
+Dependabot (`.github/dependabot.yml`) ouvre chaque semaine des PR de mise à
+jour (npm regroupé en mineures/correctifs, GitHub Actions, image Docker).
 
 Tests unitaires avec le runner natif de Node (`node:test`) : parseur de
 durées, stockage JSON, i18n, **audit de parité slash/préfixe** (règles

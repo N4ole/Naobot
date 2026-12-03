@@ -1,0 +1,58 @@
+# Intégration continue : mêmes vérifications que celles exigées avant un commit
+# (CLAUDE.md) — tests, parité slash/préfixe, émojis, smoke test de chargement —
+# plus l'audit des dépendances de production.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 22 = minimum déclaré (engines), 26 = version de l'image Docker.
+        node: ['22.13', '24', '26']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Tests unitaires
+        run: npm test
+      - name: Parité slash / préfixe
+        run: npm run audit
+      - name: Audit des émojis
+        run: npm run audit:emojis
+      - name: Smoke test de chargement
+        run: npm run smoke
+
+  dependencies:
+    name: Vulnérabilités des dépendances
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Lockfile cohérent avec package.json
+        run: npm ci --ignore-scripts
+      - name: npm audit (production, sévérité haute)
+        run: npm audit --omit=dev --audit-level=high
