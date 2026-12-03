@@ -14,10 +14,9 @@
  * Indexé par userId (global, jamais par serveur). Un serveur ne peut pas
  * écrire directement ce store : seul le service enregistre des événements.
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('globalReputation.json'));
+const store = openStore('globalReputation');
 
 function defaultRecord(userId) {
   return {

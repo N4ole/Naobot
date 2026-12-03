@@ -10,10 +10,9 @@
  * extensible (ex. : un futur champ `prefixes: []` pour plusieurs préfixes par
  * serveur) sans casser l'existant.
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('prefixes.json'));
+const store = openStore('prefixes');
 
 function getConfig(guildId) {
   const stored = store.get(guildId, {});

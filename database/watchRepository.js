@@ -22,10 +22,9 @@
  *   }
  * }
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('watch.json'));
+const store = openStore('watch');
 
 function getGuild(guildId) {
   return { categoryId: null, watches: {}, ...(store.get('guilds', {})[guildId] ?? {}) };

@@ -7,10 +7,9 @@
  * la plus ancienne est supprimée. Tout survit aux redémarrages.
  */
 const crypto = require('node:crypto');
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('backups.json'));
+const store = openStore('backups');
 const MAX_BACKUPS = 10;
 
 function generateId() {

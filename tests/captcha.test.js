@@ -1,8 +1,5 @@
 const test = require('node:test');
-const { after } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const { dataFile } = require('../database/dataDir');
 
 const logService = require('../services/logs/logService');
 logService.log = async () => {};
@@ -58,8 +55,6 @@ test('captchaWizard.applyOptions : message, délai et tentatives bornés', () =>
 // --- Repository : config, pending, stats ---
 const repository = require('../database/captchaRepository');
 const G = 'test-guild-captcha';
-
-after(() => fs.rmSync(dataFile('captcha.json'), { force: true }));
 
 test('captchaRepository : défauts, pending et statistiques', () => {
   const config = repository.getConfig(G);

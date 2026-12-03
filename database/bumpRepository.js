@@ -16,10 +16,9 @@
  *   "users": { "<userId>": { count, lastBumpAt } }
  * }
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('bumps.json'));
+const store = openStore('bumps');
 const HISTORY_LIMIT = 50;
 
 function defaultGuildBump() {

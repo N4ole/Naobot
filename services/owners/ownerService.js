@@ -4,7 +4,7 @@
  *
  * - Owner principal : OWNER_ID dans le .env (tous les privilèges,
  *   non supprimable par commande).
- * - Owners secondaires : persistés dans database/data/owners.json,
+ * - Owners secondaires : persistés dans le store « owners » de la base SQLite,
  *   gérés via addowner / rmowner (sauvegarde immédiate).
  * - Rôle décoratif « Owner NaoBot » (config OWNER_ROLE_NAME) : créé sans
  *   aucune permission et attribué automatiquement aux owners présents sur

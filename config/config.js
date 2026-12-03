@@ -20,7 +20,7 @@ module.exports = {
   // Nom du rôle appliqué par la commande mute.
   mutedRoleName: process.env.MUTED_ROLE_NAME || 'Muted',
   // Owner principal du bot : tous les privilèges, non supprimable par commande.
-  // Les owners secondaires sont gérés via addowner/rmowner (database/data/owners.json).
+  // Les owners secondaires sont gérés via addowner/rmowner (store « owners » de la base SQLite).
   ownerId: process.env.OWNER_ID || null,
   // Serveur privé recevant les logs d'erreurs internes du bot (#bot-errors).
   // Donnée statique globale ; aucun autre serveur n'y a accès.

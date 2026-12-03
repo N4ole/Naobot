@@ -6,10 +6,9 @@
  * afficher « date du dernier audit » et l'état sans reconstruire tout le
  * rapport. Le rapport complet est toujours régénéré à la demande.
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('commandAudit.json'));
+const store = openStore('commandAudit');
 const KEY = 'last';
 
 /**

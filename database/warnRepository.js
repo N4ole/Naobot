@@ -11,10 +11,9 @@
  * sanctions vit séparément dans database/warnConfigRepository.
  */
 const crypto = require('node:crypto');
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('warns.json'));
+const store = openStore('warns');
 
 function generateId() {
   return crypto.randomBytes(3).toString('hex');

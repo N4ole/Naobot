@@ -18,10 +18,9 @@
  *
  * Tout survit aux redémarrages : tickets, assignations, statistiques.
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('tickets.json'));
+const store = openStore('tickets');
 const ARCHIVE_LIMIT = 500;
 
 function defaultGuildData() {

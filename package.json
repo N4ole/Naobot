@@ -8,10 +8,12 @@
     "start:direct": "node index.js",
     "test": "node --test --require ./tests/helpers/isolateData.js",
     "audit": "node scripts/checkCommandParity.js",
-    "audit:emojis": "node scripts/auditEmojis.js"
+    "audit:emojis": "node scripts/auditEmojis.js",
+    "migrate": "node scripts/migrateJsonToSqlite.js",
+    "backup": "node scripts/backupDatabase.js"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.13.0"
   },
   "license": "MIT",
   "dependencies": {

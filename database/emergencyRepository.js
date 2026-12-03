@@ -13,10 +13,9 @@
  * L'état survit aux redémarrages : un serveur reste verrouillé tant que le
  * mode n'est pas désactivé, et la restauration s'appuie sur savedOverwrites.
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('emergency.json'));
+const store = openStore('emergency');
 
 function getState(guildId) {
   return {

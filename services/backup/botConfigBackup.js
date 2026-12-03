@@ -8,10 +8,13 @@
  * périmètre = ajouter son fichier à GUILD_KEYED_FILES (ou au traitement
  * imbriqué pour les fichiers structurés autrement, comme bumps.json).
  */
-const { JsonStore } = require('../../database/jsonStore');
-const { dataFile } = require('../../database/dataDir');
+const { openStore } = require('../../database/keyValueStore');
 
-/** Fichiers dont les entrées sont directement indexées par guildId. */
+/**
+ * Stores dont les entrées sont directement indexées par guildId. Les noms
+ * gardent leur ancienne extension .json : ce sont aussi les clés des
+ * sauvegardes déjà enregistrées (compatibilité).
+ */
 const GUILD_KEYED_FILES = [
   'logSettings.json', // système de logs
   'protections.json', // protections automatiques
@@ -23,8 +26,9 @@ const GUILD_KEYED_FILES = [
   'emergency.json', // mode urgence
 ];
 
+/** Store partagé avec le repository propriétaire (même cache). */
 function storeFor(fileName) {
-  return new JsonStore(dataFile(fileName));
+  return openStore(fileName.replace(/\.json$/, ''));
 }
 
 /** Capture la configuration du serveur (tranche de chaque fichier). */

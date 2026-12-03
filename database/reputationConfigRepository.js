@@ -8,11 +8,10 @@
  * uniquement par les owners du bot (ou l'interface web côté owner). Le schéma
  * réserve `guildOverrides` pour de futures règles par serveur, sans refonte.
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 const { DEFAULT_WEIGHTS, DEFAULT_POSITIVE, DEFAULT_LIMITS } = require('../utils/constants/globalReputation');
 
-const store = new JsonStore(dataFile('reputationConfig.json'));
+const store = openStore('reputationConfig');
 
 function defaults() {
   return {

@@ -14,10 +14,9 @@
  * lecteurs existants.
  */
 const crypto = require('node:crypto');
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('memberFiles.json'));
+const store = openStore('memberFiles');
 
 function generateId() {
   return crypto.randomBytes(4).toString('hex');

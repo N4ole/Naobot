@@ -15,11 +15,10 @@
  *   config: { maxItems, maxAgeMs }  // surcharges éventuelles
  * }
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 const snipeCategories = require('../utils/constants/snipeCategories');
 
-const store = new JsonStore(dataFile('snipe.json'));
+const store = openStore('snipe');
 
 /** Valeurs par défaut (surchargées par serveur via setConfig). */
 const DEFAULTS = { maxItems: 50, maxAgeMs: 24 * 60 * 60 * 1000 };

@@ -13,10 +13,9 @@
  * être exportées ultérieurement.
  */
 const crypto = require('node:crypto');
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('forms.json'));
+const store = openStore('forms');
 
 function generateId() {
   return crypto.randomBytes(4).toString('hex');

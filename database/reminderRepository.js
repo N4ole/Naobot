@@ -10,10 +10,9 @@
  * planificateur.
  */
 const crypto = require('node:crypto');
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('reminders.json'));
+const store = openStore('reminders');
 
 function generateId() {
   return crypto.randomBytes(3).toString('hex');

@@ -17,10 +17,9 @@
  * (aucun ré-enregistrement nécessaire — voir events/reactionRoles).
  */
 const crypto = require('node:crypto');
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('reactionRoles.json'));
+const store = openStore('reactionRoles');
 
 function generateId() {
   return crypto.randomBytes(4).toString('hex');

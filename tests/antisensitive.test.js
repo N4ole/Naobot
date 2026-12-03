@@ -1,8 +1,5 @@
 const test = require('node:test');
-const { after } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const { dataFile } = require('../database/dataDir');
 const { PermissionFlagsBits, Collection } = require('discord.js');
 
 const logService = require('../services/logs/logService');
@@ -15,7 +12,6 @@ const repository = require('../database/antisensitiveRepository');
 
 const user = (id) => ({ id, tag: `${id}#0001`, displayAvatarURL: () => 'https://cdn.discordapp.com/avatar.png' });
 const G = 'test-guild-antisensitive';
-after(() => fs.rmSync(dataFile('antisensitive.json'), { force: true }));
 
 const cfg = () => ({ categories: { porn: true, gore: true, violence: true, danger: true } });
 
@@ -123,7 +119,6 @@ test('handleMessage : une détection est journalisée en protections ET modérat
     assert.ok(categories.includes('moderation'), 'catégorie modération attendue');
   } finally {
     logService.log = saved;
-    fs.rmSync(dataFile('antisensitive.json'), { force: true });
   }
 });
 
@@ -188,5 +183,4 @@ test('setAutoTimeout / setTimeoutDuration : persistants et bornés', async () =>
   assert.equal(repository.getConfig(GT).autoTimeout.durationMs, 10 * 60 * 1000);
   assert.equal((await antisensitiveService.setTimeoutDuration(guild, 1000, user('admin1'))).tooShort, true);
   assert.equal((await antisensitiveService.setTimeoutDuration(guild, repository.MAX_TIMEOUT_MS + 1, user('admin1'))).tooLong, true);
-  fs.rmSync(dataFile('antisensitive.json'), { force: true });
 });

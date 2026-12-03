@@ -1,9 +1,5 @@
 const test = require('node:test');
-const { after } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { DATA_DIR } = require('../database/dataDir');
 
 const logService = require('../services/logs/logService');
 logService.log = async () => {};
@@ -51,12 +47,7 @@ test('canViewReputation : self autorisé, tiers refusé sans droit', () => {
   assert.equal(canViewReputation({ id: 'a' }, 'b', client), false);
 });
 
-// --- record + profil + config (avec nettoyage disque) ---
-after(() => {
-  for (const f of ['globalReputation.json', 'moderationHistory.json', 'reputationConfig.json']) {
-    fs.rmSync(path.join(DATA_DIR, f), { force: true });
-  }
-});
+// --- record + profil + config ---
 
 test('record : score, statistiques et historique tracés', async () => {
   const guild = { id: 'gT' };

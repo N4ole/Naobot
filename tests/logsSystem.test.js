@@ -1,8 +1,5 @@
 const test = require('node:test');
-const { after } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const { dataFile } = require('../database/dataDir');
 
 const logCategories = require('../utils/constants/logCategories');
 const logService = require('../services/logs/logService');
@@ -45,7 +42,6 @@ test('resolveKey : les anciennes clés sont fusionnées ou supprimées', () => {
 
 // --- Migration (avec nettoyage disque) ---
 const G = 'test-guild-logs-mig';
-after(() => fs.rmSync(dataFile('logSettings.json'), { force: true }));
 
 test('migration : remappe, fusionne et supprime les obsolètes (idempotent)', () => {
   repository.saveSettings(G, {

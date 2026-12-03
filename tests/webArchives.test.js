@@ -5,21 +5,27 @@
 const test = require('node:test');
 const { after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { DATA_DIR } = require('../database/dataDir');
 const http = require('node:http');
+const { openStore } = require('../database/keyValueStore');
 
 const webArchives = require('../services/web/webArchives');
 const apiRouter = require('../web/api/router');
 const ownerService = require('../services/owners/ownerService');
 
-const FILES = ['guildStats', 'warns', 'tickets', 'levels', 'logStore', 'serverBans'];
+const STORES = ['guildStats', 'warns', 'tickets', 'levels', 'logStore', 'serverBans'];
 const iso = (daysAgo) => new Date(Date.now() - daysAgo * 86400000).toISOString();
 
+/**
+ * Remplace le contenu d'un store. Les repositories partagent la même
+ * instance (openStore) : ils voient immédiatement les nouvelles données.
+ */
+function write(name, content) {
+  const store = openStore(name);
+  store.clear();
+  for (const [key, value] of Object.entries(content)) store.set(key, value);
+}
+
 function seed() {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const write = (name, content) => fs.writeFileSync(path.join(DATA_DIR, `${name}.json`), JSON.stringify(content));
   write('guildStats', {
     g1: { name: 'Actif', joinCount: 1 },
     g2: { name: 'Ancien Serveur', firstJoinedAt: iso(60), lastJoinedAt: iso(60), lastLeftAt: iso(5), joinCount: 1, leaveCount: 1, commandCount: 120, sanctionCount: 4, reputation: { score: 72 } },
@@ -30,12 +36,10 @@ function seed() {
   write('levels', { g2: { users: { u1: { xp: 400, level: 3, messages: 80, voiceMs: 0 } } } });
   write('logStore', { g2: [{ at: iso(6), category: 'moderation', title: 'Ban', userTag: 'U#1' }, { at: iso(7), category: 'sanctions', title: 'Warn' }] });
   write('serverBans', { bannedServers: [{ id: 'g3', name: 'Serveur Banni', reason: 'raid', bannedBy: 'OWNER1' }] });
-  // Les repositories mettent leur fichier en cache : forcer un rechargement.
-  for (const key of Object.keys(require.cache)) if (key.includes(`${path.sep}database${path.sep}`)) delete require.cache[key];
 }
 
 function cleanup() {
-  for (const name of FILES) fs.rmSync(path.join(DATA_DIR, `${name}.json`), { force: true });
+  for (const name of STORES) openStore(name).clear();
 }
 
 /** Client Discord factice : seul `g1` est encore présent. */

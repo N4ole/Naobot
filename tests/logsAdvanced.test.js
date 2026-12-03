@@ -1,8 +1,5 @@
 const test = require('node:test');
-const { before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const { dataFile } = require('../database/dataDir');
 const { AuditLogEvent } = require('discord.js');
 
 const logStore = require('../database/logStoreRepository');
@@ -10,12 +7,6 @@ const logThrottle = require('../services/logs/logThrottle');
 const auditLogService = require('../services/logs/auditLogService');
 const logService = require('../services/logs/logService');
 const settingsRepository = require('../database/logSettingsRepository');
-
-const STORE_FILE = dataFile('logStore.json');
-const SETTINGS_FILE = dataFile('logSettings.json');
-const clean = () => { fs.rmSync(STORE_FILE, { force: true }); fs.rmSync(SETTINGS_FILE, { force: true }); };
-before(clean);
-after(clean);
 
 // --- Journal borné + filtres -------------------------------------------------
 test('logStore : append, stats et filtres (catégorie/user/date/recherche)', () => {

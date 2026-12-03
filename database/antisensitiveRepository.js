@@ -18,14 +18,13 @@
  *   recentDetections: []           // dernières détections (status + interface web)
  * }
  *
- * Accès disque : `JsonStore` charge le fichier **une seule fois** en mémoire ;
+ * Accès disque : le store est chargé **une seule fois** en mémoire ;
  * les lectures par message (`isEnabled`, `getConfig`) ne touchent pas le disque
  * (seules les écritures — rares — le font). Adapté à des milliers de serveurs.
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('antisensitive.json'));
+const store = openStore('antisensitive');
 
 const RECENT_LIMIT = 20;
 const CONTENT_CATEGORIES = ['porn', 'gore', 'violence', 'danger'];

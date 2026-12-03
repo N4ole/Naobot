@@ -1,8 +1,5 @@
 const test = require('node:test');
-const { after } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const { dataFile } = require('../database/dataDir');
 
 const logService = require('../services/logs/logService');
 logService.log = async () => {};
@@ -13,7 +10,6 @@ const repository = require('../database/snipeRepository');
 
 const G = 'test-guild-snipe';
 const guild = { id: G, name: 'T' };
-after(() => fs.rmSync(dataFile('snipe.json'), { force: true }));
 
 test('snipeCategories : sept catégories, chacune avec une commande', () => {
   const keys = Object.keys(snipeCategories);

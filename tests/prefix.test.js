@@ -1,8 +1,5 @@
 const test = require('node:test');
-const { after } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const { dataFile } = require('../database/dataDir');
 
 // Neutralise la journalisation (aucun salon Discord réel en test).
 const logService = require('../services/logs/logService');
@@ -12,7 +9,6 @@ const prefixService = require('../services/prefix/prefixService');
 
 const user = (id) => ({ id, tag: `${id}#0001`, displayAvatarURL: () => 'https://cdn.discordapp.com/avatar.png' });
 const G = 'test-guild-prefix';
-after(() => fs.rmSync(dataFile('prefixes.json'), { force: true }));
 
 test('validate : accepte les préfixes valides', () => {
   assert.deepEqual(prefixService.validate('?'), { ok: true, value: '?' });

@@ -3,10 +3,9 @@
  * Résumé uniquement (compteurs), pour afficher « date du dernier audit » sans
  * reconstruire tout le rapport.
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('emojiAudit.json'));
+const store = openStore('emojiAudit');
 const KEY = 'last';
 
 function saveSummary(report) {

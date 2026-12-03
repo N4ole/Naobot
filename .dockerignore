@@ -1,0 +1,20 @@
+# Secrets : fournis au conteneur par env_file, jamais dans l'image.
+.env
+.env.*
+!.env.example
+
+# Données : montées en volume, jamais figées dans l'image.
+database/data/
+
+# Installées dans l'image par npm ci.
+node_modules/
+
+# Développement.
+.git/
+.githooks/
+.vscode/
+tests/
+*.log
+Dockerfile
+docker-compose.yml
+.dockerignore

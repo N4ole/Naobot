@@ -10,10 +10,9 @@
  * fermés par le planificateur.
  */
 const crypto = require('node:crypto');
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('polls.json'));
+const store = openStore('polls');
 
 function generateId() {
   return crypto.randomBytes(3).toString('hex');

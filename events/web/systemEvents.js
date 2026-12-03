@@ -13,18 +13,18 @@
 const { Events } = require('discord.js');
 const botLogService = require('../../services/web/botLogService');
 const webNotifier = require('../../services/web/webNotifier');
+const shutdownService = require('../../services/system/shutdownService');
 
-/** Enregistre l'arrêt du bot (une seule fois, quel que soit le signal). */
+/**
+ * Enregistre l'arrêt du bot dans le journal système. Les signaux eux-mêmes
+ * sont gérés par services/system/shutdownService (qui fait réellement quitter
+ * le processus) : ce module n'y déclare qu'une tâche.
+ */
 function registerShutdownHooks() {
-  let done = false;
-  const shutdown = (reason) => {
-    if (done) return;
-    done = true;
+  shutdownService.onShutdown('journal système', (reason) => {
     botLogService.recordSystem('shutdown', `Arrêt du bot (${reason}).`);
     webNotifier.publish('system', { event: 'shutdown', message: reason });
-  };
-  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => shutdown(signal));
-  process.once('beforeExit', () => shutdown('beforeExit'));
+  });
 }
 
 module.exports = {

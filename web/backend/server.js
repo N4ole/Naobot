@@ -22,6 +22,7 @@ const webNotifier = require('../../services/web/webNotifier');
 const webLog = require('../../services/web/webLog');
 const botLogService = require('../../services/web/botLogService');
 const ownerService = require('../../services/owners/ownerService');
+const shutdownService = require('../../services/system/shutdownService');
 
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
 const SESSION_COOKIE = 'nao_session';
@@ -193,6 +194,12 @@ function start(client) {
 
   const server = createServer(client);
   server.on('error', (error) => console.error('[web] Erreur du serveur HTTP :', error.message));
+  // Arrêt propre : les flux SSE restent ouverts indéfiniment, il faut donc
+  // couper les connexions pour que `close` aboutisse.
+  shutdownService.onShutdown('web', () => new Promise((resolve) => {
+    server.close(() => resolve());
+    server.closeAllConnections();
+  }));
   server.listen(port, () => {
     console.log(`[web] Tableau de bord NaoBot démarré sur ${config.web.baseUrl} (port ${port}).`);
     console.log(`[web] OAuth2 — URI de redirection à déclarer dans le portail Discord : ${webAuth.redirectUri()}`);

@@ -1,0 +1,37 @@
+# Déploiement de NaoBot (voir README, section « Déploiement (Docker) »).
+#
+#   docker compose up -d --build     démarrer / mettre à jour
+#   docker compose logs -f           suivre les journaux
+#   docker compose down              arrêter (arrêt propre, SIGTERM)
+services:
+  naobot:
+    build: .
+    image: naobot:latest
+    container_name: naobot
+    restart: unless-stopped
+    env_file: .env
+    # Petit init (tini) en PID 1 : relaie les signaux et récupère les zombies.
+    init: true
+    # Arrêt propre : le bot quitte en 8 s maximum (shutdownService) ; marge.
+    stop_grace_period: 15s
+    volumes:
+      # Base SQLite + instantanés (npm run backup). Le dossier hôte doit
+      # appartenir à l'uid 1000 (utilisateur `node` de l'image) :
+      #   sudo chown -R 1000:1000 database/data
+      - ./database/data:/app/database/data
+    # Interface web : exposée UNIQUEMENT en local, derrière un reverse proxy
+    # HTTPS (Caddy, Nginx). Jamais directement sur Internet.
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:${WEB_PORT:-3000}"
+    # Durcissement : le code ne peut pas être modifié depuis le conteneur ;
+    # seul le volume de données est inscriptible.
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

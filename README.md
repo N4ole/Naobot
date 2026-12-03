@@ -62,7 +62,7 @@ modulaire stricte pensée pour être maintenue et étendue facilement.
 
 ### Prérequis
 
-- Node.js ≥ 18
+- Node.js ≥ 22.13 (module SQLite natif `node:sqlite` ; aucune base à installer)
 - Une application Discord ([Developer Portal](https://discord.com/developers/applications))
   avec un bot dont les **intents privilégiés** `Server Members` et
   `Message Content` sont activés (onglet *Bot*).
@@ -119,6 +119,58 @@ respectés par le bot.
 > d'allouer plus de CPU à un processus unique mais de **sharder** le bot
 > (plusieurs processus, `ShardingManager` de discord.js). Ce n'est pas encore
 > mis en place : l'interface web devrait alors être démarrée par un seul shard.
+
+### Stockage des données (SQLite)
+
+Toutes les données du bot vivent dans **une base SQLite**, `database/data/naobot.db` (module natif `node:sqlite`, aucune dépendance ni serveur de base de données). Elle est créée au premier démarrage.
+
+- **Stores** : chaque ancien fichier `database/data/<nom>.json` cité dans cette documentation est devenu le store `<nom>` de la table `kv` (une ligne par clé, la valeur en JSON). Chaque modification n'écrit **que la ligne concernée** — auparavant, le fichier entier était réécrit, de façon bloquante, à chaque changement.
+- **Migration automatique** : au premier accès à la base, **tous** les `<nom>.json` présents sont importés (une seule fois, dans une transaction), puis renommé `<nom>.json.migrated` — conservé comme sauvegarde, jamais supprimé. Un fichier illisible est renommé `<nom>.json.corrupt` et signalé en console. Le suivi est dans la table `json_migrations`. Pour migrer explicitement, **bot arrêté**, et vérifier chaque store contre son original : `npm run migrate` (code de sortie 1 à la moindre différence).
+- **Revenir à une version antérieure** (stockage JSON) : arrêter le bot, renommer les `*.json.migrated` en `*.json`. Les données modifiées depuis la migration ne s'y trouvent pas.
+- **Sauvegarde** : `npm run backup`, bot en marche ou non. Copie cohérente (`VACUUM INTO`) dans `database/data/backups/naobot-<date>.db` ; seules les 14 plus récentes sont gardées (`-- --keep 30`, `-- --dir /chemin` pour changer). Ne jamais copier `naobot.db` à la main pendant que le bot tourne : les écritures récentes sont encore dans `naobot.db-wal`. Pour restaurer : bot arrêté, remplacer `naobot.db` par l'instantané et supprimer `naobot.db-wal` / `naobot.db-shm`.
+- **Montée en charge** : SQLite convient tant que le bot tourne en **un seul processus**. Le sharding (obligatoire à 2 500 serveurs) lance plusieurs processus : il faudra alors migrer vers PostgreSQL (repositories asynchrones). Le code n'accède à la base que via `database/keyValueStore.js` et les repositories.
+
+### Déploiement (Docker)
+
+Fichiers fournis : `Dockerfile` (Node 26, utilisateur non privilégié), `docker-compose.yml`, `.dockerignore` (le `.env` et les données ne sont **jamais** copiés dans l'image).
+
+**Première installation** (serveur Linux avec Docker et le plugin Compose) :
+
+```bash
+git clone <dépôt> naobot && cd naobot
+cp .env.example .env && nano .env        # GUILD_ID vide en production
+mkdir -p database/data && sudo chown -R 1000:1000 database/data
+docker compose up -d --build
+docker compose logs -f
+```
+
+Pour reprendre des données existantes, copier `naobot.db` dans `database/data/` **avant** le premier démarrage (bot source arrêté, ou un instantané de `npm run backup`).
+
+**Mise à jour** : `git pull && docker compose up -d --build` (les données restent dans le volume).
+
+**Arrêt** : `docker compose down` ou `stop`. Le bot reçoit SIGTERM et s'arrête proprement en 8 s au plus (`services/system/shutdownService`) : journal système, fermeture du serveur web et de la passerelle Discord, puis de la base.
+
+**Sauvegardes quotidiennes** (cron de l'hôte, `crontab -e`) :
+
+```cron
+0 4 * * * cd /chemin/naobot && docker compose exec -T naobot node scripts/backupDatabase.js --keep 14
+```
+
+Les instantanés restent sur le même disque : les recopier régulièrement ailleurs (`rsync`, stockage objet).
+
+**Interface web** : le port n'est publié que sur `127.0.0.1`. Pour l'ouvrir au public, placer un reverse proxy HTTPS devant, par exemple Caddy (certificat automatique) :
+
+```caddy
+naobot.exemple.fr {
+    reverse_proxy 127.0.0.1:3000
+}
+```
+
+Puis dans le `.env` : `WEB_URL=https://naobot.exemple.fr` (indispensable pour que le cookie de session soit `Secure`), et déclarer `https://naobot.exemple.fr/callback` dans le portail Discord (OAuth2 > Redirects).
+
+**Durcissement appliqué par `docker-compose.yml`** : système de fichiers du conteneur en lecture seule (seul `database/data` est inscriptible), `no-new-privileges`, `init` (relais des signaux), rotation des journaux (5 × 10 Mo).
+
+**Avant d'ouvrir le bot au public** : à partir de **100 serveurs**, Discord impose la vérification du bot ; les intents privilégiés **Message Content** (commandes préfixées) et **Server Members** (bienvenue, captcha, logs de membres) devront être justifiés.
 
 ### Variables d'environnement (`.env`)
 

@@ -14,10 +14,9 @@
  * aux redémarrages (les composants sont routés par customId, sans registre).
  */
 const crypto = require('node:crypto');
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('ticketPanels.json'));
+const store = openStore('ticketPanels');
 
 function generateId() {
   return crypto.randomBytes(4).toString('hex');

@@ -18,12 +18,11 @@
  *   recentDetections: []                  // dernières détections (pour l'interface web)
  * }
  *
- * Tout survit aux redémarrages (écriture atomique via JsonStore).
+ * Tout survit aux redémarrages (écriture transactionnelle SQLite via keyValueStore).
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('antipub.json'));
+const store = openStore('antipub');
 
 /** Nombre de détections récentes conservées (interface web). */
 const RECENT_LIMIT = 20;

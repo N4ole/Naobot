@@ -1,14 +1,13 @@
 /**
  * Persistance des owners secondaires du bot.
  * Structure du fichier (database/data/owners.json) : { "owners": ["id", …] }
- * Chaque modification est sauvegardée immédiatement (écriture atomique via
- * JsonStore). L'owner principal, lui, vit dans le .env (OWNER_ID) et n'est
+ * Chaque modification est sauvegardée immédiatement (écriture transactionnelle
+ * SQLite via keyValueStore). L'owner principal, lui, vit dans le .env (OWNER_ID) et n'est
  * jamais écrit ici.
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('owners.json'));
+const store = openStore('owners');
 
 /** @returns {string[]} identifiants des owners secondaires */
 function getOwners() {

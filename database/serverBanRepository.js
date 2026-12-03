@@ -16,10 +16,9 @@
  *   ]
  * }
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('serverBans.json'));
+const store = openStore('serverBans');
 
 /** @returns {object[]} entrées de la liste noire */
 function getAll() {

@@ -1,16 +1,9 @@
 const test = require('node:test');
-const { after, before } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const { dataFile } = require('../database/dataDir');
 const { PermissionFlagsBits } = require('discord.js');
 
 const logService = require('../services/logs/logService');
 logService.log = async () => {};
-
-const FILE = dataFile('memberFiles.json');
-before(() => fs.rmSync(FILE, { force: true }));
-after(() => fs.rmSync(FILE, { force: true }));
 
 const memberFileService = require('../services/memberFiles/memberFileService');
 const access = require('../middlewares/memberFiles/memberFileAccess');

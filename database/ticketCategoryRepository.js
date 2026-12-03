@@ -24,10 +24,9 @@
  * mélangés entre catégories. Tout survit aux redémarrages.
  */
 const crypto = require('node:crypto');
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('ticketCategories.json'));
+const store = openStore('ticketCategories');
 
 function generateId() {
   return crypto.randomBytes(4).toString('hex');

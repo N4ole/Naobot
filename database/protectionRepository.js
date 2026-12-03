@@ -11,10 +11,9 @@
  *
  * Tout survit aux redémarrages.
  */
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('protections.json'));
+const store = openStore('protections');
 
 function defaults() {
   return {

@@ -1,8 +1,5 @@
 const test = require('node:test');
-const { before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const { dataFile } = require('../database/dataDir');
 const { PermissionFlagsBits, Collection } = require('discord.js');
 
 const logService = require('../services/logs/logService');
@@ -13,10 +10,6 @@ const ownerService = require('../services/owners/ownerService');
 const ownerRepository = require('../database/ownerRepository');
 const permGrantService = require('../services/owners/permGrantService');
 const config = require('../config/config');
-
-const FILE = dataFile('authorizedGuilds.json');
-before(() => fs.rmSync(FILE, { force: true }));
-after(() => fs.rmSync(FILE, { force: true }));
 
 test('authorizedGuildRepository : add / isAuthorized / remove (persistant)', () => {
   assert.equal(authorizedGuildRepository.isAuthorized('g1'), false);

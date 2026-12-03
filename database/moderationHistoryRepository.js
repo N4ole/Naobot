@@ -11,10 +11,9 @@
  * score). Capé par utilisateur pour rester borné.
  */
 const crypto = require('node:crypto');
-const { JsonStore } = require('./jsonStore');
-const { dataFile } = require('./dataDir');
+const { openStore } = require('./keyValueStore');
 
-const store = new JsonStore(dataFile('moderationHistory.json'));
+const store = openStore('moderationHistory');
 const HISTORY_LIMIT = 500;
 
 function generateId() {

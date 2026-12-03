@@ -1,22 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const { DATA_DIR } = require('../database/dataDir');
 
-// Isole la persistance dans un dossier temporaire (data/ gitignoré).
-const CONFIG_FILE = path.join(DATA_DIR, 'warnConfig.json');
-let backup = null;
-
-test.before(() => {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (fs.existsSync(CONFIG_FILE)) backup = fs.readFileSync(CONFIG_FILE, 'utf8');
-});
-test.after(() => {
-  if (backup !== null) fs.writeFileSync(CONFIG_FILE, backup);
-  else fs.rmSync(CONFIG_FILE, { force: true });
-});
+// Données isolées (tests/helpers/isolateData.js) : aucun nettoyage disque à faire.
 
 const sanctionService = require('../services/warnings/sanctionService');
 const { DEFAULT_LADDER } = require('../utils/constants/warnSanctions');

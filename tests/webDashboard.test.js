@@ -6,11 +6,7 @@
  * **strictement réservée aux owners du bot**.
  */
 const test = require('node:test');
-const { after } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { DATA_DIR } = require('../database/dataDir');
 const http = require('node:http');
 
 const botLogService = require('../services/web/botLogService');
@@ -21,9 +17,6 @@ const webMessaging = require('../services/web/webMessaging');
 const apiRouter = require('../web/api/router');
 const ownerService = require('../services/owners/ownerService');
 const webAuth = require('../services/web/webAuth');
-
-const CONTACT_FILE = path.join(DATA_DIR, 'contact.json');
-after(() => fs.rmSync(CONTACT_FILE, { force: true }));
 
 // --- Journal interne du bot ------------------------------------------------
 
@@ -167,7 +160,6 @@ test('webMessaging : validation et assainissement des pièces jointes', () => {
 });
 
 test('webMessaging : envoi délégué à contactService, historique et recherche', async () => {
-  fs.rmSync(CONTACT_FILE, { force: true });
   const sent = [];
   const guild = {
     id: 'g1', name: 'Serveur Test', memberCount: 3, channels: { cache: new Map() },
@@ -194,7 +186,6 @@ test('webMessaging : envoi délégué à contactService, historique et recherche
   assert.equal(webMessaging.conversation(result.conversation.id).messages.length, 1);
   assert.equal(webMessaging.conversation('CONTACT-999999'), null);
   assert.equal(webMessaging.summary().total, 1);
-  fs.rmSync(CONTACT_FILE, { force: true });
 });
 
 // --- API : sécurité et routage ---------------------------------------------
