@@ -152,7 +152,8 @@ Le `.env` doit **uniquement** contenir :
   `LOCALE`, `MUTED_ROLE_NAME`, `OWNER_ROLE_NAME`, `ADMIN_ROLE_NAME`) ;
 - la configuration **statique** de l'interface web et de l'authentification
   OAuth2 (`WEB_ENABLED`, `WEB_PORT`, `WEB_URL`, `DISCORD_CLIENT_ID`,
-  `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `WEB_SESSION_SECRET`) —
+  `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `WEB_SESSION_SECRET`, et
+  `WEB_BIND`, lu uniquement par `docker-compose.yml`) —
   jamais de configuration dynamique de serveur.
 
 L'interface web est **strictement réservée aux owners du bot** (owner principal

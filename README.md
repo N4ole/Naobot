@@ -158,7 +158,9 @@ Pour reprendre des données existantes, copier `naobot.db` dans `database/data/`
 
 Les instantanés restent sur le même disque : les recopier régulièrement ailleurs (`rsync`, stockage objet).
 
-**Interface web** : le port n'est publié que sur `127.0.0.1`. Pour l'ouvrir au public, placer un reverse proxy HTTPS devant, par exemple Caddy (certificat automatique) :
+**Interface web sur le réseau local** (sans domaine) : dans le `.env`, `WEB_BIND=<IP LAN du serveur>`, `WEB_URL=http://<IP LAN>:3000`, puis déclarer `http://<IP LAN>:3000/callback` dans le portail Discord (OAuth2 > Redirects). Réserver cette IP dans le routeur (bail DHCP fixe) : l'URL de redirection en dépend. Ne pas utiliser `0.0.0.0` sur une machine joignable depuis Internet : Docker publie ses ports **en contournant ufw**.
+
+**Interface web publique** : par défaut, le port n'est publié que sur `127.0.0.1`. Pour l'ouvrir au public, placer un reverse proxy HTTPS devant, par exemple Caddy (certificat automatique) :
 
 ```caddy
 naobot.exemple.fr {

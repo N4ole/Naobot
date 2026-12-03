@@ -19,10 +19,12 @@ services:
       # appartenir à l'uid 1000 (utilisateur `node` de l'image) :
       #   sudo chown -R 1000:1000 database/data
       - ./database/data:/app/database/data
-    # Interface web : exposée UNIQUEMENT en local, derrière un reverse proxy
-    # HTTPS (Caddy, Nginx). Jamais directement sur Internet.
+    # Interface web : adresse d'écoute sur l'hôte (WEB_BIND, défaut 127.0.0.1 =
+    # machine seule, derrière un reverse proxy). Pour un accès réseau local,
+    # mettre l'IP LAN du serveur — jamais 0.0.0.0 sur une machine exposée à
+    # Internet : Docker publie ses ports en contournant le pare-feu (ufw).
     ports:
-      - "127.0.0.1:${WEB_PORT:-3000}:${WEB_PORT:-3000}"
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-3000}:${WEB_PORT:-3000}"
     # Durcissement : le code ne peut pas être modifié depuis le conteneur ;
     # seul le volume de données est inscriptible.
     read_only: true
