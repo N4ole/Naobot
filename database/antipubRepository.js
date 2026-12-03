@@ -20,10 +20,10 @@
  *
  * Tout survit aux redémarrages (écriture atomique via JsonStore).
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'antipub.json'));
+const store = new JsonStore(dataFile('antipub.json'));
 
 /** Nombre de détections récentes conservées (interface web). */
 const RECENT_LIMIT = 20;

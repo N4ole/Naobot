@@ -2,7 +2,7 @@ const test = require('node:test');
 const { after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
+const { dataFile } = require('../database/dataDir');
 
 // Neutralise la journalisation (aucun salon Discord réel en test).
 const logService = require('../services/logs/logService');
@@ -14,7 +14,7 @@ const repository = require('../database/antipubRepository');
 const user = (id) => ({ id, tag: id + '#0001', displayAvatarURL: () => 'https://cdn.discordapp.com/avatar.png' });
 
 const G = 'test-guild-antipub';
-after(() => fs.rmSync(path.join(__dirname, '..', 'database', 'data', 'antipub.json'), { force: true }));
+after(() => fs.rmSync(dataFile('antipub.json'), { force: true }));
 
 test('analyze : détecte les invitations Discord (formats variés)', () => {
   assert.equal(antipubService.analyze('rejoins discord.gg/abcd1234').code, 'abcd1234');

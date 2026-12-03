@@ -22,10 +22,10 @@
  *   }
  * }
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'watch.json'));
+const store = new JsonStore(dataFile('watch.json'));
 
 function getGuild(guildId) {
   return { categoryId: null, watches: {}, ...(store.get('guilds', {})[guildId] ?? {}) };

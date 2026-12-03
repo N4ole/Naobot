@@ -8,10 +8,8 @@
  * périmètre = ajouter son fichier à GUILD_KEYED_FILES (ou au traitement
  * imbriqué pour les fichiers structurés autrement, comme bumps.json).
  */
-const path = require('node:path');
 const { JsonStore } = require('../../database/jsonStore');
-
-const DATA_DIR = path.join(__dirname, '..', '..', 'database', 'data');
+const { dataFile } = require('../../database/dataDir');
 
 /** Fichiers dont les entrées sont directement indexées par guildId. */
 const GUILD_KEYED_FILES = [
@@ -26,7 +24,7 @@ const GUILD_KEYED_FILES = [
 ];
 
 function storeFor(fileName) {
-  return new JsonStore(path.join(DATA_DIR, fileName));
+  return new JsonStore(dataFile(fileName));
 }
 
 /** Capture la configuration du serveur (tranche de chaque fichier). */

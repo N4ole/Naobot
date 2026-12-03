@@ -13,10 +13,10 @@
  * Placeholders des messages : {user} {username} {server} {count}.
  * Tout survit aux redémarrages.
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'welcome.json'));
+const store = new JsonStore(dataFile('welcome.json'));
 
 function defaults() {
   return {

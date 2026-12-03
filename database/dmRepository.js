@@ -6,10 +6,10 @@
  * les futures mises à jour. Indexé par identifiant utilisateur (donnée
  * personnelle, non liée à un serveur particulier).
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'dmSelections.json'));
+const store = new JsonStore(dataFile('dmSelections.json'));
 
 function getLastGuild(userId) {
   return store.get(userId, {}).guildId ?? null;

@@ -11,10 +11,10 @@
  *
  * Tout survit aux redémarrages.
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'protections.json'));
+const store = new JsonStore(dataFile('protections.json'));
 
 function defaults() {
   return {

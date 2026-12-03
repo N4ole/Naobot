@@ -13,10 +13,10 @@
  *   voiceSessions: { userId: { channelId, since } }
  * }
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'levels.json'));
+const store = new JsonStore(dataFile('levels.json'));
 
 /** Configuration par défaut (multi-serveurs : désactivé par défaut). */
 function defaultConfig() {

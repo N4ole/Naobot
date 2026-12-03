@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { DATA_DIR } = require('../database/dataDir');
 
 // Isole la persistance dans un dossier temporaire (data/ gitignoré).
-const DATA_DIR = path.join(__dirname, '..', 'database', 'data');
 const CONFIG_FILE = path.join(DATA_DIR, 'warnConfig.json');
 let backup = null;
 

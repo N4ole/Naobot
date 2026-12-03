@@ -16,6 +16,7 @@
  */
 module.exports = {
   moderation: '🛡️',
+  voiceModeration: '🎧',
   tickets: '🎫',
   watch: '👁️',
   protections: '🔒',

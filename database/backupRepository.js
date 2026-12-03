@@ -6,11 +6,11 @@
  * Le nombre de sauvegardes par serveur est plafonné (MAX_BACKUPS) : au-delà,
  * la plus ancienne est supprimée. Tout survit aux redémarrages.
  */
-const path = require('node:path');
 const crypto = require('node:crypto');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'backups.json'));
+const store = new JsonStore(dataFile('backups.json'));
 const MAX_BACKUPS = 10;
 
 function generateId() {

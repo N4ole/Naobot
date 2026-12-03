@@ -33,9 +33,9 @@ les modules (loaders) et se connecte — rien d'autre.
 Respecter l'organisation :
 
 ```
-commands/      # définitions de commandes, par catégorie (moderation/, utility/, fun/, logs/, bump/, tickets/, reactionRoles/, contact/, protections/, antipub/, antisensitive/, snipe/, dm/, emergency/, welcome/, backup/, forms/, reminders/, polls/, temporaryVoice/, captcha/, levels/ [rank+level+leaderboard+levelconfig], reputation/, memberFiles/ [dossiers globaux : file+fileinfo+filelist+filedelete], watch/, owner/, administration/)
+commands/      # définitions de commandes, par catégorie (moderation/, voiceModeration/ [/voc : mute, sourdine, move, déconnexion], utility/, fun/, logs/, bump/, tickets/, reactionRoles/, contact/, protections/, antipub/, antisensitive/, snipe/, dm/, emergency/, welcome/, backup/, forms/, reminders/, polls/, temporaryVoice/, captcha/, levels/ [rank+level+leaderboard+levelconfig], reputation/, memberFiles/ [dossiers globaux : file+fileinfo+filelist+filedelete], watch/, owner/, administration/)
 events/        # écouteurs Discord, par famille (client/ [ready + presence : statut du bot], guild/ [serveur], channels/, roles/, emojis/, stickers/, invites/, voice/ [logs d'activité vocale], member/, message/, messageActivity/ [XP messages], voiceActivity/ [XP vocal], dm/ [commandes préfixées en DM], interaction/, logs/, errors/, audit/ [parité slash/préfixe au démarrage], emoji/ [disponibilité des émojis officiels + secours Unicode], snipe/, memberFiles/, watch/, reactionRoles/, contact/, protections/, antipub/, antisensitive/, emergency/, welcome/, backup/, forms/, reminders/, polls/, tickets/, web/, temporaryVoice/, captcha/, reputation/)
-services/      # logique métier (moderation/, logs/ [logService (record/log) + auditLogService (exécuteur, cache) + logThrottle (anti-doublon) + modLogService + migration, 7 catégories], errors/ [logs d'erreurs internes → #bot-errors], audit/ [commandParityService : audit de parité slash/préfixe], snipe/ [événements récents supprimés/modifiés, purge auto], prefix/ [préfixe personnalisable par serveur], presence/ [presenceService : statut du bot, source unique, met en avant /contactowner], directMessages/ [compatibilité DM + sélection de serveur], levels/ [niveaux par activité : XP messages + vocal, courbe configurable, récompenses], memberFiles/ [dossiers membres globaux inter-serveurs, intégrés à la réputation], owners/, reputation/ [serveurs + globale], tracking/, bump/, serverManagement/, tickets/, ticketCategories/, ticketPanels/, watch/, warnings/ [warnService + sanctionService, sans rôles], reactionRoles/, contact/ [contactService (owners ↔ équipes de serveurs) + contactPositionService (poste occupé : propriétaire/administrateur/modérateur, source unique de l'accès et de l'affichage)], protections/, antispam/, antilink/, antibot/, antipub/ [invitations Discord, indépendant], antisensitive/ [antisensitiveService (orchestration) + sensitiveMatcher (moteur pur : domaines/mots-clés/expressions, anti-obfuscation) + sanctionService (sanctions automatiques : timeout natif 5 min, module dédié indépendant de la détection, extensible warn/kick/ban) ; base locale data/protections/sensitiveBlacklist.json ; indépendant], emergency/, welcome/, backup/, forms/, reminders/, polls/, web/ [webStats (agrégats du tableau de bord + cache) + webAnalytics (séries/répartitions) + botLogService (journal interne borné : commandes/erreurs/système) + webMessaging (façade messagerie, délègue à contactService) + webNotifier (bus de notifications temps réel) + webArchives (serveurs quittés : données conservées et consultables) + webService + webAuth + webLog], temporaryVoice/, captcha/)
+services/      # logique métier (moderation/, logs/ [logService (record/log) + auditLogService (exécuteur, cache) + logThrottle (anti-doublon) + modLogService + migration, 7 catégories], errors/ [logs d'erreurs internes → #bot-errors], audit/ [commandParityService : audit de parité slash/préfixe], snipe/ [événements récents supprimés/modifiés, purge auto], prefix/ [préfixe personnalisable par serveur], presence/ [presenceService : statut du bot, source unique, met en avant /contactowner], directMessages/ [compatibilité DM + sélection de serveur], levels/ [niveaux par activité : XP messages + vocal, courbe configurable, récompenses], memberFiles/ [dossiers membres globaux inter-serveurs, intégrés à la réputation], owners/, reputation/ [serveurs + globale], tracking/, bump/, serverManagement/, tickets/, ticketCategories/, ticketPanels/, watch/, warnings/ [warnService + sanctionService, sans rôles], reactionRoles/, contact/ [contactService (owners ↔ équipes de serveurs) + contactPositionService (poste occupé : propriétaire/administrateur/modérateur, source unique de l'accès et de l'affichage)], protections/, antispam/, antilink/, antibot/, antipub/ [invitations Discord, indépendant], antisensitive/ [antisensitiveService (orchestration) + sensitiveMatcher (moteur pur : domaines/mots-clés/expressions, anti-obfuscation) + sanctionService (sanctions automatiques : timeout natif 5 min, module dédié indépendant de la détection, extensible warn/kick/ban) ; base locale data/protections/sensitiveBlacklist.json ; indépendant], emergency/, welcome/, backup/, forms/, reminders/, polls/, web/ [webStats (agrégats du tableau de bord + cache) + webAnalytics (séries/répartitions) + botLogService (journal interne borné : commandes/erreurs/système) + webMessaging (façade messagerie, délègue à contactService) + webNotifier (bus de notifications temps réel) + webArchives (serveurs quittés : données conservées et consultables) + webService + webAuth + webLog], temporaryVoice/, captcha/, setup/ [setupService : configuration automatique `start` en 3 niveaux (utils/constants/setupLevels), délègue aux services de logs et de protections ; additive et idempotente])
 middlewares/   # permissions/ (Discord + hiérarchie + owners), cooldowns/, moderation/, logs/, tickets/, watch/, snipe/, dm/, levels/, memberFiles/, reactionRoles/, contact/, protections/, antipub/, antisensitive/, emergency/, backup/, forms/, reminders/, polls/, temporaryVoice/, captcha/, reputation/
 web/           # interface web séparée de Discord (frontend/ [app.js + lib/ + modules/ : une page = un fichier], backend/, api/ [router.js + modules/ : une section = un fichier], websocket/)
 utils/         # constants/, helpers/ (loaders, parseur d'arguments, i18n…), embeds/
@@ -94,13 +94,26 @@ parcourt toutes les commandes et signale les incohérences (nom, description,
 arguments, ordre, `rest`, alias en collision, permissions, modal dans
 `execute`…). Points d'usage :
 
-- commande owner **`commandaudit`** (`/commandaudit` = `!commandaudit`) :
+- commande owner **`commandaudit`** (`/owner commandaudit` = `!commandaudit`) :
   statistiques, problèmes restants, date du dernier audit ;
 - **avertissements au démarrage** (`events/audit/ready.js`) : détecte toute
   nouvelle commande et journalise les anomalies ;
 - **hook pre-commit** (`.githooks/pre-commit` → `npm run audit`) : **bloque le
   commit** en cas d'incohérence critique. Activation : `git config core.hooksPath
   .githooks`. Le test `tests/commandParity.test.js` fait le même garde-fou en CI.
+
+**Limite Discord de 100 commandes slash** de premier niveau : au-delà, tout
+l'enregistrement échoue (`DiscordAPIError[30032]`). Des familles sont donc
+automatiquement des sous-commandes d'une parente (`utils/helpers/slashGroups.js`,
+25 au maximum par parente) : `ownerOnly` → `/owner` ; dossier `commands/voiceModeration/`
+→ `/voc` (`vocmute` → `/voc mute`) ; dossier `commands/tickets/`
+→ `/ticket`, préfixe retiré (`ticketclose` → `/ticket close`, `ticket` →
+`/ticket show`). Le préfixe ne change pas. Afficher une commande via
+`slashPath(command)`, jamais `/${command.name}`. La parente porte les permissions
+**communes** à ses sous-commandes ; chacune garde sa vérification à l'exécution.
+L'audit bloque au-delà de 100 et avertit à moins de 5 places. Pour libérer de
+la place : regrouper une famille dans `slashGroups`, jamais retirer une commande
+du slash.
 
 Considérer l'absence d'un équivalent slash ou préfixe comme une **erreur de
 conception** : la corriger (déclaration `args`, `handleComponent` pour les
@@ -265,7 +278,7 @@ signale tout émoji personnalisé réintroduit comme logo de catégorie.
 - **Règles** : un seul émoji par bouton, pas d'émoji dans les longs paragraphes,
   aucune décoration « au hasard » (rester professionnel).
 - **Audit** (`services/audit/emojiAuditService.js`) : commande owner
-  `emojiaudit` (= `/emojiaudit`), `npm run audit:emojis` et
+  `emojiaudit` (= `/owner emojiaudit`), `npm run audit:emojis` et
   `tests/emojiAudit.test.js`. Échoue sur un **identifiant d'émoji en dur** ou un
   **émoji personnalisé réutilisé comme logo de catégorie**. La couverture des
   embeds n'a pas à atteindre 100 % (ne pas surcharger).

@@ -9,11 +9,11 @@
  * Tout survit aux redémarrages : au démarrage, les sondages échus sont
  * fermés par le planificateur.
  */
-const path = require('node:path');
 const crypto = require('node:crypto');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'polls.json'));
+const store = new JsonStore(dataFile('polls.json'));
 
 function generateId() {
   return crypto.randomBytes(3).toString('hex');

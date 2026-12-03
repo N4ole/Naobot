@@ -70,6 +70,33 @@ const COMMAND_PERMISSIONS = {
     user: [PermissionFlagsBits.ModerateMembers],
     bot: [PermissionFlagsBits.ModerateMembers],
   },
+  // Modération vocale (`/voc …`) : chaque action exige la permission Discord
+  // qui la gouverne, pour l'auteur comme pour le bot (utilisée à chaque fois).
+  // Déconnecter un membre relève de « Déplacer des membres » côté API.
+  vocmute: {
+    user: [PermissionFlagsBits.MuteMembers],
+    bot: [PermissionFlagsBits.MuteMembers],
+  },
+  vocunmute: {
+    user: [PermissionFlagsBits.MuteMembers],
+    bot: [PermissionFlagsBits.MuteMembers],
+  },
+  vocdeafen: {
+    user: [PermissionFlagsBits.DeafenMembers],
+    bot: [PermissionFlagsBits.DeafenMembers],
+  },
+  vocundeafen: {
+    user: [PermissionFlagsBits.DeafenMembers],
+    bot: [PermissionFlagsBits.DeafenMembers],
+  },
+  vocmove: {
+    user: [PermissionFlagsBits.MoveMembers],
+    bot: [PermissionFlagsBits.MoveMembers],
+  },
+  vocdisconnect: {
+    user: [PermissionFlagsBits.MoveMembers],
+    bot: [PermissionFlagsBits.MoveMembers],
+  },
   warn: {
     // Un avertissement est un enregistrement + un MP + un log : le bot n'a
     // besoin d'AUCUNE permission Discord pour cela. La sanction du palier
@@ -115,6 +142,13 @@ const COMMAND_PERMISSIONS = {
   // `logs status`/`stats` ne font que lire : seules `setup` et `enable`
   // créent des salons, et vérifient la permission au moment de le faire.
   logs: {
+    user: [PermissionFlagsBits.ManageGuild],
+    bot: [],
+  },
+  // Configuration automatique : le bot ne fait qu'activer des modules ; la
+  // création des salons de logs est vérifiée au moment de l'action (une étape
+  // impossible est rapportée, les autres s'appliquent).
+  start: {
     user: [PermissionFlagsBits.ManageGuild],
     bot: [],
   },
@@ -322,6 +356,9 @@ const FEATURE_PERMISSIONS = {
   ],
   // Création automatique des salons de logs.
   logs: [PermissionFlagsBits.ManageChannels],
+  // Configuration automatique (`start`) : création des salons de logs. Les
+  // protections activées ont ensuite leurs propres besoins (entrées ci-dessous).
+  start: [PermissionFlagsBits.ManageChannels],
   // Restauration d'une sauvegarde (`backup load`).
   backup: [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageRoles],
   // Rôle temporaire/vérifié et expulsion en cas d'échec, à l'arrivée.
@@ -373,6 +410,9 @@ const INVITE_PERMISSIONS = [
   PermissionFlagsBits.KickMembers,
   PermissionFlagsBits.ModerateMembers,
   PermissionFlagsBits.ManageMessages,
+  // Modération vocale (`/voc mute|deafen`) ; déplacer/déconnecter = MoveMembers.
+  PermissionFlagsBits.MuteMembers,
+  PermissionFlagsBits.DeafenMembers,
   // Structure du serveur : rôles (mute, récompenses, permissions de salon),
   // salons (tickets, logs, surveillance, vocaux temporaires) et déplacement
   // vers un salon vocal temporaire.

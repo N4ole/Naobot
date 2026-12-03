@@ -10,6 +10,7 @@ const { after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { DATA_DIR } = require('../database/dataDir');
 const http = require('node:http');
 
 const botLogService = require('../services/web/botLogService');
@@ -21,8 +22,7 @@ const apiRouter = require('../web/api/router');
 const ownerService = require('../services/owners/ownerService');
 const webAuth = require('../services/web/webAuth');
 
-const DATA = path.join(__dirname, '..', 'database', 'data');
-const CONTACT_FILE = path.join(DATA, 'contact.json');
+const CONTACT_FILE = path.join(DATA_DIR, 'contact.json');
 after(() => fs.rmSync(CONTACT_FILE, { force: true }));
 
 // --- Journal interne du bot ------------------------------------------------

@@ -19,10 +19,10 @@
  * Les vérifications en attente sont persistées : après un redémarrage, les
  * délais continuent d'être appliqués (expulsion des membres non vérifiés).
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'captcha.json'));
+const store = new JsonStore(dataFile('captcha.json'));
 
 function defaults() {
   return {

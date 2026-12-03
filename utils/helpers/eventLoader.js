@@ -11,8 +11,9 @@ const EVENTS_DIR = path.join(__dirname, '..', '..', 'events');
 
 function loadEvents(client) {
   if (!fs.existsSync(EVENTS_DIR)) return;
-  let count = 0;
 
+  // 1) Collecte de tous les écouteurs déclarés.
+  const events = [];
   for (const family of fs.readdirSync(EVENTS_DIR)) {
     const familyDir = path.join(EVENTS_DIR, family);
     if (!fs.statSync(familyDir).isDirectory()) continue;
@@ -26,13 +27,31 @@ function loadEvents(client) {
           console.warn(`[events] Fichier ignoré (name/execute manquant) : ${family}/${file}`);
           continue;
         }
-        client[event.once ? 'once' : 'on'](event.name, (...args) => event.execute(...args));
-        count += 1;
+        events.push(event);
       }
     }
   }
 
-  console.log(`[events] ${count} événement(s) chargé(s).`);
+  // 2) Plafond d'EventEmitter. Plusieurs familles écoutent volontairement le
+  // même événement (une vingtaine pour `clientReady` : chaque module démarre
+  // son service) — ce n'est pas une fuite. Le plafond est relevé **avant**
+  // l'enregistrement au nombre exact d'écouteurs déclarés : l'avertissement
+  // `MaxListenersExceededWarning` ne signale plus qu'un écouteur ajouté
+  // ensuite, hors chargeur (vraie fuite potentielle).
+  const perEvent = new Map();
+  for (const event of events) {
+    perEvent.set(event.name, (perEvent.get(event.name) ?? 0) + 1);
+  }
+  // Les écouteurs déjà présents (ajoutés par discord.js lui-même) comptent aussi.
+  const needed = Math.max(0, ...[...perEvent].map(([name, n]) => n + client.listenerCount(name)));
+  if (needed > client.getMaxListeners()) client.setMaxListeners(needed);
+
+  // 3) Enregistrement.
+  for (const event of events) {
+    client[event.once ? 'once' : 'on'](event.name, (...args) => event.execute(...args));
+  }
+
+  console.log(`[events] ${events.length} événement(s) chargé(s).`);
 }
 
 module.exports = { loadEvents };

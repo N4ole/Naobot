@@ -15,11 +15,11 @@
  *   config: { maxItems, maxAgeMs }  // surcharges éventuelles
  * }
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 const snipeCategories = require('../utils/constants/snipeCategories');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'snipe.json'));
+const store = new JsonStore(dataFile('snipe.json'));
 
 /** Valeurs par défaut (surchargées par serveur via setConfig). */
 const DEFAULTS = { maxItems: 50, maxAgeMs: 24 * 60 * 60 * 1000 };

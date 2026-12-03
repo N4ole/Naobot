@@ -7,10 +7,10 @@
  * catégorie (affiché par `logs status`). Une clé absente de `enabled` signifie
  * « jamais configurée ».
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'logSettings.json'));
+const store = new JsonStore(dataFile('logSettings.json'));
 
 /** @returns {{ categoryId: string|null, enabled: object, channels: object, meta: object }} */
 function getSettings(guildId) {

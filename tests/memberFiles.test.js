@@ -2,13 +2,13 @@ const test = require('node:test');
 const { after, before } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
+const { dataFile } = require('../database/dataDir');
 const { PermissionFlagsBits } = require('discord.js');
 
 const logService = require('../services/logs/logService');
 logService.log = async () => {};
 
-const FILE = path.join(__dirname, '..', 'database', 'data', 'memberFiles.json');
+const FILE = dataFile('memberFiles.json');
 before(() => fs.rmSync(FILE, { force: true }));
 after(() => fs.rmSync(FILE, { force: true }));
 

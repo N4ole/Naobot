@@ -1,13 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const { JsonStore } = require('../database/jsonStore');
+const { dataFile } = require('../database/dataDir');
 
+// Un fichier neuf par test, dans le dossier isolé (supprimé en fin de processus).
+let counter = 0;
 function tempFile() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'naobot-test-'));
-  return path.join(dir, 'store.json');
+  counter += 1;
+  return dataFile(`store-${counter}.json`);
 }
 
 test('JsonStore : get retourne le fallback si la clé est absente', () => {

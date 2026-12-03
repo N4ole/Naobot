@@ -2,12 +2,12 @@ const test = require('node:test');
 const { after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
+const { dataFile } = require('../database/dataDir');
 const { Collection } = require('discord.js');
 
 const dmService = require('../services/directMessages/dmService');
 
-after(() => fs.rmSync(path.join(__dirname, '..', 'database', 'data', 'dmSelections.json'), { force: true }));
+after(() => fs.rmSync(dataFile('dmSelections.json'), { force: true }));
 
 test('isDirect / dmMode : reflète le flag dm de la commande', () => {
   assert.equal(dmService.isDirect({ dm: 'direct' }), true);

@@ -25,8 +25,18 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { buildSlashCommand } = require('../../utils/helpers/slashBuilder');
+const { buildSlashCommand, buildSlashDefinitions } = require('../../utils/helpers/slashBuilder');
+const {
+  GROUPS,
+  MAX_TOP_LEVEL,
+  MAX_SUBCOMMANDS,
+  slashGroupOf,
+  subcommandName,
+} = require('../../utils/helpers/slashGroups');
 const permissionsConfig = require('../../config/permissions');
+
+/** En deçà de cette marge sous la limite de 100, l'audit avertit. */
+const SLASH_LIMIT_MARGIN = 5;
 
 const COMMANDS_DIR = path.join(__dirname, '..', '..', 'commands');
 
@@ -59,6 +69,8 @@ function collectCommands() {
       const definitions = Array.isArray(exported) ? exported : [exported];
       for (const command of definitions) {
         if (!command?.name) continue;
+        // Comme le commandLoader : la catégorie (dossier) sert au regroupement slash.
+        command.category = category;
         entries.push({ command, category, file: fullPath });
       }
     }
@@ -220,6 +232,79 @@ function auditCommand(entry, report) {
 }
 
 /**
+ * Contraintes Discord portant sur l'**ensemble** des commandes enregistrées.
+ * Une seule violation fait rejeter tout l'enregistrement slash au démarrage
+ * (`DiscordAPIError[30032]` au-delà de 100) : toutes les commandes slash
+ * disparaissent alors, d'où la sévérité critique.
+ * @param {{ command: object }[]} entries
+ * @param {Map<string, string>} aliasOwners
+ * @param {object[]} issues
+ */
+function auditSlashRegistration(entries, aliasOwners, issues) {
+  // Le regroupement dépend de la catégorie (dossier) : on la reporte sur la
+  // commande si seule l'entrée la porte (commandes construites à la main).
+  const commands = entries.map(({ command, category }) =>
+    (command.category || !category ? command : { ...command, category }));
+
+  const push = (severity, code, message, command = 'global') =>
+    issues.push({ command, category: 'global', severity, code, message });
+
+  const groups = new Map();
+  let topLevel = 0;
+  for (const command of commands) {
+    const group = slashGroupOf(command);
+    if (!group) {
+      topLevel += 1;
+      continue;
+    }
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(command);
+  }
+  topLevel += groups.size;
+
+  if (topLevel > MAX_TOP_LEVEL) {
+    push(SEVERITY.CRITICAL, 'slash-limit', `${topLevel} commandes slash de premier niveau (> ${MAX_TOP_LEVEL}, limite Discord) : regrouper une famille en sous-commandes (utils/helpers/slashGroups).`);
+  } else if (topLevel > MAX_TOP_LEVEL - SLASH_LIMIT_MARGIN) {
+    push(SEVERITY.WARNING, 'slash-limit-near', `${topLevel}/${MAX_TOP_LEVEL} commandes slash de premier niveau : prévoir un regroupement (utils/helpers/slashGroups).`);
+  }
+
+  for (const [group, members] of groups) {
+    if (!GROUPS[group]) {
+      push(SEVERITY.CRITICAL, 'slash-group-unknown', `Parente slash "${group}" absente de GROUPS (utils/helpers/slashGroups).`);
+    }
+    if (members.length > MAX_SUBCOMMANDS) {
+      push(SEVERITY.CRITICAL, 'slash-group-size', `/${group} regroupe ${members.length} sous-commandes (> ${MAX_SUBCOMMANDS}, limite Discord).`);
+    }
+    // Une commande homonyme de sa propre parente y devient une sous-commande
+    // (`ticket` → `/ticket show`) ; une homonyme **extérieure** serait masquée.
+    const outsider = commands.find((command) => command.name === group && slashGroupOf(command) !== group);
+    if (outsider || aliasOwners.has(group)) {
+      push(SEVERITY.CRITICAL, 'slash-group-clash', `La parente slash "/${group}" porte le nom d'une commande ou d'un alias extérieur à sa famille.`);
+    }
+
+    const subNames = new Map();
+    for (const command of members) {
+      const sub = subcommandName(command);
+      if (!sub || !SLASH_NAME_RE.test(sub) || sub !== sub.toLowerCase()) {
+        push(SEVERITY.CRITICAL, 'slash-subcommand-name', `Sous-commande invalide "/${group} ${sub}" (issue de "${command.name}").`, command.name);
+      }
+      if (subNames.has(sub)) {
+        push(SEVERITY.CRITICAL, 'slash-subcommand-dup', `"/${group} ${sub}" est produite par "${subNames.get(sub)}" et "${command.name}".`, command.name);
+      } else {
+        subNames.set(sub, command.name);
+      }
+    }
+  }
+
+  // Construction réelle de la liste envoyée à Discord (parentes comprises).
+  try {
+    buildSlashDefinitions(commands);
+  } catch (error) {
+    push(SEVERITY.CRITICAL, 'slash-build-group', `Échec de construction des commandes regroupées : ${String(error.message ?? error).slice(0, 120)}.`);
+  }
+}
+
+/**
  * Audite un ensemble d'entrées de commandes et produit un rapport structuré.
  * @param {{ command: object, category?: string, file?: string }[]} entries
  * @returns {object} rapport
@@ -264,6 +349,8 @@ function auditCommands(entries) {
       }
     }
   }
+
+  auditSlashRegistration(entries, aliasOwners, issues);
 
   // Entrées de config/permissions.js orphelines (commande supprimée/renommée).
   for (const configName of Object.keys(permissionsConfig)) {

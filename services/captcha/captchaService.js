@@ -228,7 +228,30 @@ function startScheduler(client) {
   return timer;
 }
 
+/** Configuration du captcha d'un serveur. */
+function getConfig(guildId) {
+  return repository.getConfig(guildId);
+}
+
+/**
+ * Active le captcha avec son salon et son rôle vérifié (les autres réglages
+ * — type, délai, tentatives — gardent leur valeur). Journalisé comme une
+ * activation depuis la commande `captcha`.
+ * @param {import('discord.js').Guild} guild
+ * @param {{ channelId: string, verifiedRoleId: string }} target
+ * @returns {Promise<object>} configuration enregistrée
+ */
+async function enable(guild, { channelId, verifiedRoleId }) {
+  const config = repository.getConfig(guild.id);
+  Object.assign(config, { enabled: true, channelId, verifiedRoleId });
+  repository.saveConfig(guild.id, config);
+  await logCaptcha(guild, 'config', [{ name: t('captcha.status.title'), value: t('captcha.status.enabled'), inline: true }], COLORS.LOG_CREATE);
+  return config;
+}
+
 module.exports = {
+  getConfig,
+  enable,
   typeOf,
   generateChallenge,
   challengeEmbed,
