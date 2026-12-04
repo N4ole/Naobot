@@ -11,10 +11,10 @@
  *
  * Indexé par `guildId` : aucune donnée n'est jamais mélangée entre serveurs.
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'logStore.json'));
+const store = new JsonStore(dataFile('logStore.json'));
 
 /** Nombre maximal d'entrées conservées par serveur. */
 const MAX_PER_GUILD = 300;

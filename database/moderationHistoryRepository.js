@@ -10,11 +10,11 @@
  * une trace horodatée (serveur d'origine, modérateur, raison, impact sur le
  * score). Capé par utilisateur pour rester borné.
  */
-const path = require('node:path');
 const crypto = require('node:crypto');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'moderationHistory.json'));
+const store = new JsonStore(dataFile('moderationHistory.json'));
 const HISTORY_LIMIT = 500;
 
 function generateId() {

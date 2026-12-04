@@ -3,6 +3,7 @@ const { after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { dataFile } = require('../database/dataDir');
 
 const logService = require('../services/logs/logService');
 logService.log = async () => {};
@@ -11,7 +12,7 @@ const levelService = require('../services/levels/levelService');
 const repository = require('../database/levelRepository');
 
 const G = 'test-guild-levels';
-after(() => fs.rmSync(path.join(__dirname, '..', 'database', 'data', 'levels.json'), { force: true }));
+after(() => fs.rmSync(dataFile('levels.json'), { force: true }));
 
 const curve = { base: 50, offset: 50 };
 

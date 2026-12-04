@@ -9,11 +9,11 @@
  * redémarrages : au démarrage, les rappels échus sont exécutés par le
  * planificateur.
  */
-const path = require('node:path');
 const crypto = require('node:crypto');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'reminders.json'));
+const store = new JsonStore(dataFile('reminders.json'));
 
 function generateId() {
   return crypto.randomBytes(3).toString('hex');

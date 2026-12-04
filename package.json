@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node scripts/start.js",
     "start:direct": "node index.js",
-    "test": "node --test",
+    "test": "node --test --require ./tests/setup.js \"tests/*.test.js\"",
     "audit": "node scripts/checkCommandParity.js",
     "audit:emojis": "node scripts/auditEmojis.js"
   },

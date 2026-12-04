@@ -23,11 +23,11 @@
  * Chaque catégorie possède son propre compteur : les numéros ne sont jamais
  * mélangés entre catégories. Tout survit aux redémarrages.
  */
-const path = require('node:path');
 const crypto = require('node:crypto');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'ticketCategories.json'));
+const store = new JsonStore(dataFile('ticketCategories.json'));
 
 function generateId() {
   return crypto.randomBytes(4).toString('hex');

@@ -7,11 +7,11 @@
  * (utils/constants/warnSanctions) s'applique. Le palier 1 est toujours
  * normalisé en simple avertissement (imposé par le service).
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 const { DEFAULT_LADDER } = require('../utils/constants/warnSanctions');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'warnConfig.json'));
+const store = new JsonStore(dataFile('warnConfig.json'));
 
 /** Palier 1 toujours = avertissement actif (règle métier obligatoire). */
 function normalizeLadder(tiers) {

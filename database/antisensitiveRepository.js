@@ -22,10 +22,10 @@
  * les lectures par message (`isEnabled`, `getConfig`) ne touchent pas le disque
  * (seules les écritures — rares — le font). Adapté à des milliers de serveurs.
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'antisensitive.json'));
+const store = new JsonStore(dataFile('antisensitive.json'));
 
 const RECENT_LIMIT = 20;
 const CONTENT_CATEGORIES = ['porn', 'gore', 'violence', 'danger'];

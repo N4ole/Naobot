@@ -16,11 +16,11 @@
  * fonctionnels car ils sont routés par le préfixe de leur customId
  * (aucun ré-enregistrement nécessaire — voir events/reactionRoles).
  */
-const path = require('node:path');
 const crypto = require('node:crypto');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'reactionRoles.json'));
+const store = new JsonStore(dataFile('reactionRoles.json'));
 
 function generateId() {
   return crypto.randomBytes(4).toString('hex');
