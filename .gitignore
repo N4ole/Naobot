@@ -7,6 +7,9 @@ node_modules/
 # Données locales (base JSON)
 database/data/*.json
 
+# Sauvegardes manuelles du dossier de données (jamais versionnées)
+database/data-backup-*/
+
 # Divers
 *.log
 .DS_Store
