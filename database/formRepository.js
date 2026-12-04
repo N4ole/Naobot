@@ -12,11 +12,11 @@
  * Tout survit aux redémarrages ; les réponses sont consultables et prêtes à
  * être exportées ultérieurement.
  */
-const path = require('node:path');
 const crypto = require('node:crypto');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'forms.json'));
+const store = new JsonStore(dataFile('forms.json'));
 
 function generateId() {
   return crypto.randomBytes(4).toString('hex');

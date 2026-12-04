@@ -13,11 +13,11 @@
  * historique des modifications) : ajouter un champ à la note n'impacte pas les
  * lecteurs existants.
  */
-const path = require('node:path');
 const crypto = require('node:crypto');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'memberFiles.json'));
+const store = new JsonStore(dataFile('memberFiles.json'));
 
 function generateId() {
   return crypto.randomBytes(4).toString('hex');

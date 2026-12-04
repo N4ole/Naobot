@@ -3,6 +3,7 @@ const { after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { dataFile } = require('../database/dataDir');
 
 // --- Variables du nom (pur) ---
 const tempVoiceVariables = require('../utils/constants/tempVoiceVariables');
@@ -34,7 +35,7 @@ test('tempVoiceWizard.applyFormat : format et limite bornée', () => {
 const repository = require('../database/tempVoiceRepository');
 const G = 'test-guild-tempvoice';
 
-after(() => fs.rmSync(path.join(__dirname, '..', 'database', 'data', 'tempVoice.json'), { force: true }));
+after(() => fs.rmSync(dataFile('tempVoice.json'), { force: true }));
 
 test('tempVoiceRepository : générateurs et compteurs indépendants', () => {
   repository.saveGenerator({ channelId: 'genA', guildId: G, categoryId: null, nameFormat: 'A {counter}', userLimit: 0, extraRoleIds: [], counter: 0 });

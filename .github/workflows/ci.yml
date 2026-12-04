@@ -1,0 +1,76 @@
+name: CI
+
+# Les mêmes vérifications que celles exigées avant un commit (voir CLAUDE.md),
+# rejouées sur une machine neuve : parité slash/préfixe, émojis, chargement
+# complet et tests unitaires.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Un nouveau push sur la même branche annule l'exécution précédente.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# La CI ne fait que lire le dépôt : aucun droit d'écriture.
+permissions:
+  contents: read
+
+jobs:
+  verifications:
+    name: Vérifications (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Version réellement utilisée en production. `npm test` s'appuie sur
+        # les motifs glob du lanceur de tests de Node, absents des versions
+        # plus anciennes.
+        node: ['22.x']
+
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installation de Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      # Même contrôle que le hook .githooks/pre-commit : il bloque le commit
+      # en local, il bloque la CI ici.
+      - name: Parité slash / préfixe
+        run: npm run audit
+
+      - name: Audit des émojis
+        run: npm run audit:emojis
+
+      # Vérifie ce que l'audit ne couvre pas : le chargement des écouteurs
+      # d'événements et la validité des définitions slash.
+      - name: Smoke test de chargement
+        run: npm run smoke
+
+      - name: Tests unitaires
+        run: npm test
+
+      # Garde-fou : la suite a déjà effacé la base de production une fois
+      # (chaque test reconstruisait `database/data` à la main). Sur un dépôt
+      # fraîchement cloné, ce dossier ne doit contenir que `.gitkeep` une fois
+      # les tests passés.
+      - name: Les tests n'écrivent pas dans database/data
+        run: |
+          restants=$(find database/data -maxdepth 1 -name '*.json' | wc -l)
+          if [ "$restants" -ne 0 ]; then
+            echo "::error::$restants fichier(s) JSON écrit(s) dans database/data par la suite de tests."
+            find database/data -maxdepth 1 -name '*.json'
+            exit 1
+          fi
+          echo "database/data intact : aucun JSON écrit par les tests."

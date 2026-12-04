@@ -3,6 +3,7 @@ const { before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { dataFile } = require('../database/dataDir');
 const { PermissionFlagsBits, Collection } = require('discord.js');
 
 const logService = require('../services/logs/logService');
@@ -14,7 +15,7 @@ const ownerRepository = require('../database/ownerRepository');
 const permGrantService = require('../services/owners/permGrantService');
 const config = require('../config/config');
 
-const FILE = path.join(__dirname, '..', 'database', 'data', 'authorizedGuilds.json');
+const FILE = dataFile('authorizedGuilds.json');
 before(() => fs.rmSync(FILE, { force: true }));
 after(() => fs.rmSync(FILE, { force: true }));
 

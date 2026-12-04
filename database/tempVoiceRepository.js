@@ -15,10 +15,10 @@
  * redémarrages ; au démarrage, les salons temporaires vides ou disparus sont
  * nettoyés (ready sweep).
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'tempVoice.json'));
+const store = new JsonStore(dataFile('tempVoice.json'));
 
 function defaultGuildData() {
   return { generators: {}, temps: {}, stats: { created: 0, deleted: 0 } };

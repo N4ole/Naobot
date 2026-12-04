@@ -16,6 +16,9 @@ module.exports = {
   args: [],
   async execute(ctx) {
     const { guild } = ctx;
+    // `fetchOwner` est un appel à l'API Discord : accusé de réception avant,
+    // sinon le jeton d'interaction peut expirer (erreur 10062).
+    await ctx.defer();
     const owner = await guild.fetchOwner().catch(() => null);
     const cached = guild.members.cache;
     const bots = cached.filter((member) => member.user.bot).size;

@@ -62,11 +62,22 @@ class CommandContext {
    * Signale que la réponse va prendre du temps (ex. : création de plusieurs
    * salons). En slash : diffère la réponse (évite l'expiration des 3 s) ;
    * en préfixe : affiche l'indicateur de saisie.
+   *
+   * **À appeler avant tout aller-retour Discord** (envoi, journalisation,
+   * `fetch`, création de salon…) : passé 3 secondes sans accusé de réception,
+   * le jeton d'interaction expire et la réponse échoue avec
+   * `DiscordAPIError[10062] Unknown interaction`.
+   *
+   * `ephemeral` doit refléter la réponse finale : Discord **fige**
+   * l'éphémérité au moment de l'accusé de réception, et un `editReply`
+   * ultérieur ne peut plus la changer. Différer sans ce drapeau rendrait donc
+   * publique une réponse prévue privée.
+   * @param {{ ephemeral?: boolean }} [options]
    */
-  async defer() {
+  async defer({ ephemeral = false } = {}) {
     if (this.interaction) {
       if (!this.interaction.deferred && !this.interaction.replied) {
-        await this.interaction.deferReply();
+        await this.interaction.deferReply(ephemeral ? { flags: MessageFlags.Ephemeral } : {});
       }
       return;
     }

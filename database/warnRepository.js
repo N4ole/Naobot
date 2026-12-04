@@ -10,11 +10,11 @@
  * plus dans le total ni dans la résolution de la sanction. La configuration des
  * sanctions vit séparément dans database/warnConfigRepository.
  */
-const path = require('node:path');
 const crypto = require('node:crypto');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'warns.json'));
+const store = new JsonStore(dataFile('warns.json'));
 
 function generateId() {
   return crypto.randomBytes(3).toString('hex');

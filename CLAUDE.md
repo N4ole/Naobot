@@ -137,8 +137,15 @@ Ne jamais :
 
 Vérifications avant de committer : `npm test` (tests `node:test`), `npm run
 audit` (parité slash/préfixe — bloquant en cas d'incohérence critique, aussi
-posé en hook `.githooks/pre-commit`) et un smoke test de chargement (les
-loaders + `buildSlashCommand` sur toutes les commandes).
+posé en hook `.githooks/pre-commit`), `npm run audit:emojis` et `npm run smoke`
+(smoke test de chargement : loaders de commandes **et d'événements** +
+`buildSlashCommand` sur toutes les commandes — c'est le seul contrôle qui
+couvre les écouteurs, que l'audit de parité ignore).
+
+Ces quatre commandes tournent en **CI** (`.github/workflows/ci.yml`) sur chaque
+push sur `main` et chaque pull request, suivies d'un garde-fou qui échoue si la
+suite a écrit dans `database/data/`. La CI n'ajoute aucune vérification qui
+n'existe pas en local : ce qui passe avant un commit passe en CI.
 
 # Configuration
 
@@ -166,6 +173,28 @@ Toutes les données serveur (salons, rôles, options activables,
 statistiques, paramètres utilisateurs) sont stockées **séparément**, par
 serveur, via les repositories (`database/*.js` → `database/data/*.json`,
 écriture atomique via `JsonStore`).
+
+### Écritures de `JsonStore`
+
+Les données vivent **en mémoire** après le premier chargement, et les
+écritures sont **regroupées puis enregistrées en asynchrone** (fenêtre de
+100 ms). `set()` ne touche donc plus le disque immédiatement.
+
+C'est une correction de panne, pas une optimisation : `set()` réécrivait tout
+le fichier en **synchrone**. Sur le chemin de l'XP par message (`saveUser` à
+chaque message), un `levels.json` de 20 Mo bloquait la boucle d'événements
+88 ms par message — au-delà d'une dizaine de messages par seconde, plus aucune
+interaction ne pouvait être accusée dans les 3 s de Discord, et **toutes** les
+commandes affichaient « L'application n'a pas répondu » tout en s'exécutant.
+
+Ce qui reste garanti : lecture cohérente (la mémoire fait foi, et une seconde
+instance ouverte sur le même fichier vide d'abord les écritures en attente),
+écriture atomique (temporaire + renommage), et aucune perte à l'arrêt propre
+(vidage synchrone sur `exit`, `SIGINT`, `SIGTERM`).
+
+Compromis assumé : un arrêt **brutal** (SIGKILL, coupure) perd au plus 100 ms
+d'écritures. Ne jamais supposer qu'un `set()` est déjà sur le disque : pour
+l'exiger (un test, un script hors ligne), appeler `flushAllSync()`.
 
 ## Interface web : règles d'architecture
 

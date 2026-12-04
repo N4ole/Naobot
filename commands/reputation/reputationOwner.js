@@ -110,6 +110,10 @@ const repconfig = {
         return ctx.reply({ embeds: [errorEmbed(t('repglobale.config.invalidKey'))], ephemeral: true });
       }
       globalReputationService.recalculateAll();
+      // Recalcul complet puis journalisation (aller-retour Discord) : accusé
+      // de réception avant, sinon le jeton d'interaction expire. La réponse
+      // de ce chemin est publique, donc pas de drapeau éphémère.
+      await ctx.defer();
       await globalReputationService.logRep(ctx.guild, 'config', [{ name: t('repglobale.config.change'), value: `${key} → ${value}`, inline: true }], COLORS.LOG_UPDATE);
       return ctx.reply({ embeds: [successEmbed(t('repglobale.config.updated', { key, value })), configEmbed()] });
     }

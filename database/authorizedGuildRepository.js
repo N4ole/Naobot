@@ -9,10 +9,10 @@
  *
  * Chaque entrée conserve l'auteur et la date d'ajout (traçabilité).
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'authorizedGuilds.json'));
+const store = new JsonStore(dataFile('authorizedGuilds.json'));
 const KEY = 'guilds';
 
 /** @returns {{ id: string, addedBy: string|null, addedAt: string }[]} */

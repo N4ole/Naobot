@@ -16,10 +16,10 @@
  *   ]
  * }
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'serverBans.json'));
+const store = new JsonStore(dataFile('serverBans.json'));
 
 /** @returns {object[]} entrées de la liste noire */
 function getAll() {

@@ -42,18 +42,42 @@ function historyLines(history, client, limit) {
     .join('\n');
 }
 
-/** Garde de confidentialité + journalisation d'une consultation sensible. */
-async function guardAndLog(ctx, target) {
-  if (target.id !== ctx.user.id) {
-    if (!canViewReputation(ctx.user, target.id, ctx.client)) {
-      await ctx.reply({ embeds: [errorEmbed(t('repglobale.errors.private'))], ephemeral: true });
-      return false;
-    }
-    await globalReputationService.logRep(ctx.guild, 'view', [
-      { name: t('repglobale.field.viewer'), value: `${ctx.user.tag}`, inline: true },
-      { name: t('common.member'), value: `${target.tag}`, inline: true },
-    ], COLORS.INFO);
+/**
+ * Garde de confidentialité — **purement locale**, aucun appel Discord : elle
+ * doit pouvoir répondre en éphémère avant tout `defer`.
+ */
+function canView(ctx, target) {
+  return target.id === ctx.user.id || canViewReputation(ctx.user, target.id, ctx.client);
+}
+
+/**
+ * Journalise la consultation du profil d'un tiers. C'est un **aller-retour
+ * Discord** (résolution, voire création du salon de logs) : à n'appeler
+ * qu'après `ctx.defer()`, sous peine de voir le jeton d'interaction expirer
+ * (`DiscordAPIError[10062]`).
+ */
+async function logView(ctx, target) {
+  if (target.id === ctx.user.id) return;
+  await globalReputationService.logRep(ctx.guild, 'view', [
+    { name: t('repglobale.field.viewer'), value: `${ctx.user.tag}`, inline: true },
+    { name: t('common.member'), value: `${target.tag}`, inline: true },
+  ], COLORS.INFO);
+}
+
+/**
+ * Préparation commune aux deux commandes : refus éphémère si l'accès est
+ * interdit, sinon accusé de réception puis journalisation.
+ * @returns {Promise<boolean>} false si la commande doit s'arrêter
+ */
+async function prepare(ctx, target) {
+  if (!canView(ctx, target)) {
+    await ctx.reply({ embeds: [errorEmbed(t('repglobale.errors.private'))], ephemeral: true });
+    return false;
   }
+  // Accusé de réception avant la journalisation : la réponse finale est
+  // publique, donc pas de drapeau éphémère.
+  await ctx.defer();
+  await logView(ctx, target);
   return true;
 }
 
@@ -67,7 +91,7 @@ const reputation = {
   args: [{ name: 'utilisateur', type: 'user', required: false, description: 'L’utilisateur (par défaut : vous)' }],
   async execute(ctx) {
     const target = ctx.options.utilisateur ?? ctx.user;
-    if (!(await guardAndLog(ctx, target))) return undefined;
+    if (!(await prepare(ctx, target))) return undefined;
 
     const profile = globalReputationService.getProfile(target.id);
     const embed = new EmbedBuilder()
@@ -96,7 +120,7 @@ const globalprofile = {
   args: [{ name: 'utilisateur', type: 'user', required: false, description: 'L’utilisateur (par défaut : vous)' }],
   async execute(ctx) {
     const target = ctx.options.utilisateur ?? ctx.user;
-    if (!(await guardAndLog(ctx, target))) return undefined;
+    if (!(await prepare(ctx, target))) return undefined;
 
     const profile = globalReputationService.getProfile(target.id);
     const embed = new EmbedBuilder()

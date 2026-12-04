@@ -151,7 +151,10 @@ async function notifyUser(message) {
   const sent = await message.channel
     .send({ content: t('antipub.notify', { user: `<@${message.author.id}>` }), allowedMentions: { users: [message.author.id] } })
     .catch(() => null);
-  if (sent) setTimeout(() => sent.delete().catch(() => null), NOTIFY_TTL_MS);
+  // `unref` : l'auto-suppression ne doit pas retenir le processus en vie
+  // (arrêt du bot, fin d'une suite de tests). Même traitement que
+  // l'anti-contenus sensibles.
+  if (sent) setTimeout(() => sent.delete().catch(() => null), NOTIFY_TTL_MS).unref?.();
 }
 
 /** Suppression + notification + logs + statistiques. */

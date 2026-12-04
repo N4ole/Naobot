@@ -13,11 +13,11 @@
  * Un panneau peut présenter une seule catégorie ou plusieurs. Tout survit
  * aux redémarrages (les composants sont routés par customId, sans registre).
  */
-const path = require('node:path');
 const crypto = require('node:crypto');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'ticketPanels.json'));
+const store = new JsonStore(dataFile('ticketPanels.json'));
 
 function generateId() {
   return crypto.randomBytes(4).toString('hex');

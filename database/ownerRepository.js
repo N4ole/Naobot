@@ -5,10 +5,10 @@
  * JsonStore). L'owner principal, lui, vit dans le .env (OWNER_ID) et n'est
  * jamais écrit ici.
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'owners.json'));
+const store = new JsonStore(dataFile('owners.json'));
 
 /** @returns {string[]} identifiants des owners secondaires */
 function getOwners() {

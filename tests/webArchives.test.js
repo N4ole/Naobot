@@ -8,18 +8,18 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
+const { DATA_DIR } = require('../database/dataDir');
 
 const webArchives = require('../services/web/webArchives');
 const apiRouter = require('../web/api/router');
 const ownerService = require('../services/owners/ownerService');
 
-const DATA = path.join(__dirname, '..', 'database', 'data');
 const FILES = ['guildStats', 'warns', 'tickets', 'levels', 'logStore', 'serverBans'];
 const iso = (daysAgo) => new Date(Date.now() - daysAgo * 86400000).toISOString();
 
 function seed() {
-  fs.mkdirSync(DATA, { recursive: true });
-  const write = (name, content) => fs.writeFileSync(path.join(DATA, `${name}.json`), JSON.stringify(content));
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const write = (name, content) => fs.writeFileSync(path.join(DATA_DIR, `${name}.json`), JSON.stringify(content));
   write('guildStats', {
     g1: { name: 'Actif', joinCount: 1 },
     g2: { name: 'Ancien Serveur', firstJoinedAt: iso(60), lastJoinedAt: iso(60), lastLeftAt: iso(5), joinCount: 1, leaveCount: 1, commandCount: 120, sanctionCount: 4, reputation: { score: 72 } },
@@ -35,7 +35,7 @@ function seed() {
 }
 
 function cleanup() {
-  for (const name of FILES) fs.rmSync(path.join(DATA, `${name}.json`), { force: true });
+  for (const name of FILES) fs.rmSync(path.join(DATA_DIR, `${name}.json`), { force: true });
 }
 
 /** Client Discord factice : seul `g1` est encore présent. */

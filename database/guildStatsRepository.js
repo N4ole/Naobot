@@ -18,10 +18,10 @@
  *   reputation                // { score, level, manual, history, updatedAt }
  * }
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'guildStats.json'));
+const store = new JsonStore(dataFile('guildStats.json'));
 
 function defaultStats() {
   return {

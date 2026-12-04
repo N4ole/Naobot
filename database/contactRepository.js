@@ -18,10 +18,10 @@
  * Tout survit aux redémarrages. « owner » = propriétaire du serveur ;
  * « botOwner » = owner du bot (NaoBot).
  */
-const path = require('node:path');
 const { JsonStore } = require('./jsonStore');
+const { dataFile } = require('./dataDir');
 
-const store = new JsonStore(path.join(__dirname, 'data', 'contact.json'));
+const store = new JsonStore(dataFile('contact.json'));
 
 /** Identifiant lisible et unique : CONTACT-000001, CONTACT-000002… */
 function nextId() {
