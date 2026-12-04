@@ -12,6 +12,8 @@ database/data/*.json
 database/data/*.db
 database/data/*.db-*
 database/data/*.migrated
+# Fichiers temporaires d'écriture atomique (renommés aussitôt).
+database/data/*.tmp
 
 # Sauvegardes manuelles du dossier de données (jamais versionnées)
 database/data-backup-*/

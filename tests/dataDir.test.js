@@ -31,7 +31,11 @@ test('dataFile : chemin construit dans le dossier courant de données', () => {
 
 test('un repository écrit dans le dossier de test, pas dans le dépôt', () => {
   const prefixRepository = require('../database/prefixRepository');
+  const { flushAllSync } = require('../database/jsonStore');
   prefixRepository.setPrefix('guild-isolation', '§');
+  // Les écritures sont regroupées et asynchrones : on force l'enregistrement
+  // plutôt que de supposer un accès disque immédiat.
+  flushAllSync();
 
   assert.ok(fs.existsSync(dataFile('prefixes.json')), 'le fichier doit naître dans le dossier de test');
   assert.ok(

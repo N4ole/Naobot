@@ -174,6 +174,28 @@ statistiques, paramètres utilisateurs) sont stockées **séparément**, par
 serveur, via les repositories (`database/*.js` → `database/data/*.json`,
 écriture atomique via `JsonStore`).
 
+### Écritures de `JsonStore`
+
+Les données vivent **en mémoire** après le premier chargement, et les
+écritures sont **regroupées puis enregistrées en asynchrone** (fenêtre de
+100 ms). `set()` ne touche donc plus le disque immédiatement.
+
+C'est une correction de panne, pas une optimisation : `set()` réécrivait tout
+le fichier en **synchrone**. Sur le chemin de l'XP par message (`saveUser` à
+chaque message), un `levels.json` de 20 Mo bloquait la boucle d'événements
+88 ms par message — au-delà d'une dizaine de messages par seconde, plus aucune
+interaction ne pouvait être accusée dans les 3 s de Discord, et **toutes** les
+commandes affichaient « L'application n'a pas répondu » tout en s'exécutant.
+
+Ce qui reste garanti : lecture cohérente (la mémoire fait foi, et une seconde
+instance ouverte sur le même fichier vide d'abord les écritures en attente),
+écriture atomique (temporaire + renommage), et aucune perte à l'arrêt propre
+(vidage synchrone sur `exit`, `SIGINT`, `SIGTERM`).
+
+Compromis assumé : un arrêt **brutal** (SIGKILL, coupure) perd au plus 100 ms
+d'écritures. Ne jamais supposer qu'un `set()` est déjà sur le disque : pour
+l'exiger (un test, un script hors ligne), appeler `flushAllSync()`.
+
 ## Interface web : règles d'architecture
 
 L'interface web ne communique **jamais** avec les commandes Discord. Les deux
