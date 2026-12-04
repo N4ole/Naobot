@@ -58,6 +58,19 @@ modulaire stricte pensée pour être maintenue et étendue facilement.
   bloque toute incohérence.
 - **Textes centralisés** dans `locales/fr.json` (traduction facile).
 
+## Vérifications
+
+| Commande | Ce qu'elle vérifie |
+| --- | --- |
+| `npm test` | Tests unitaires (`node:test`), dans un dossier de données temporaire |
+| `npm run audit` | Parité slash / préfixe — bloquant, aussi posé en hook pre-commit |
+| `npm run audit:emojis` | Aucun identifiant d'émoji en dur, aucun émoji perso en logo de catégorie |
+| `npm run smoke` | Chargement complet : commandes, écouteurs d'événements, définitions slash |
+
+Les quatre tournent en **intégration continue** (`.github/workflows/ci.yml`) à
+chaque push sur `main` et sur chaque pull request, suivies d'un garde-fou qui
+échoue si la suite de tests a écrit dans `database/data/`.
+
 ## Installation
 
 ### Prérequis

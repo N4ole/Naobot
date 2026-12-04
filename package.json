@@ -8,7 +8,8 @@
     "start:direct": "node index.js",
     "test": "node --test --require ./tests/setup.js \"tests/*.test.js\"",
     "audit": "node scripts/checkCommandParity.js",
-    "audit:emojis": "node scripts/auditEmojis.js"
+    "audit:emojis": "node scripts/auditEmojis.js",
+    "smoke": "node scripts/smoke.js"
   },
   "engines": {
     "node": ">=18.0.0"

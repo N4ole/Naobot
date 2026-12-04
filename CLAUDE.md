@@ -137,8 +137,15 @@ Ne jamais :
 
 Vérifications avant de committer : `npm test` (tests `node:test`), `npm run
 audit` (parité slash/préfixe — bloquant en cas d'incohérence critique, aussi
-posé en hook `.githooks/pre-commit`) et un smoke test de chargement (les
-loaders + `buildSlashCommand` sur toutes les commandes).
+posé en hook `.githooks/pre-commit`), `npm run audit:emojis` et `npm run smoke`
+(smoke test de chargement : loaders de commandes **et d'événements** +
+`buildSlashCommand` sur toutes les commandes — c'est le seul contrôle qui
+couvre les écouteurs, que l'audit de parité ignore).
+
+Ces quatre commandes tournent en **CI** (`.github/workflows/ci.yml`) sur chaque
+push sur `main` et chaque pull request, suivies d'un garde-fou qui échoue si la
+suite a écrit dans `database/data/`. La CI n'ajoute aucune vérification qui
+n'existe pas en local : ce qui passe avant un commit passe en CI.
 
 # Configuration
 
