@@ -69,6 +69,11 @@ module.exports = {
       allowedMentions: { parse: ['users', 'roles'] },
     };
 
+    // Trois allers-retours Discord suivent (suppression, envoi,
+    // journalisation) avant la confirmation : accusé de réception d'abord,
+    // en éphémère puisque la confirmation l'est aussi.
+    await ctx.defer({ ephemeral: true });
+
     // Supprime la commande d'origine (préfixe) lorsque c'est possible.
     if (ctx.message) await ctx.message.delete().catch(() => null);
 

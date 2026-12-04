@@ -66,6 +66,11 @@ async function guildInviteReply(ctx, guildId) {
     });
   }
 
+  // Création de l'invitation : appel à l'API Discord. Accusé de réception
+  // avant, en éphémère comme toutes les réponses de ce chemin (Discord fige
+  // l'éphémérité à l'accusé de réception).
+  await ctx.defer({ ephemeral: true });
+
   const invite = await channel
     .createInvite({
       maxAge: 86400,
