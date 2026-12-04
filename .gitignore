@@ -7,8 +7,17 @@ node_modules/
 # Données locales (base JSON)
 database/data/*.json
 
+# Base SQLite et ses fichiers annexes (-wal, -shm), plus les JSON déjà
+# importés et conservés en archive par le script de migration.
+database/data/*.db
+database/data/*.db-*
+database/data/*.migrated
+
 # Sauvegardes manuelles du dossier de données (jamais versionnées)
 database/data-backup-*/
+
+# Réglages d'éditeur (aucun réglage partagé n'est versionné dans ce dépôt)
+.vscode/
 
 # Divers
 *.log
